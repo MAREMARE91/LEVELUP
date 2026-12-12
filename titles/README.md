@@ -1,7 +1,7 @@
 # 二つ名（称号）生成システム
 
 ステータスの振り方とレベルから、5レベルごとに二つ名を決めるしくみです。
-アプリ本体（`../index.html`）にはまだ組み込んでいません。
+アプリ本体（`../index.html`）には v0.9.0 から `dist/titles_embed.js` を埋め込んで使っています。
 
 ## ファイル
 
@@ -15,12 +15,14 @@
 | `data/title_parts.json` | 上の2つを検証してまとめた840個（自動で作られる） |
 | `scripts/validate_and_merge.ts` | 検証と統合 |
 | `scripts/simulate.ts` | シミュレーションテスト。結果は `simulation_result.txt` |
+| `scripts/build_embed.ts` | アプリに埋め込む `dist/titles_embed.js` を作る（エンジン＋840パーツ＋隠し称号） |
 
 ## 動かし方（Node 22.6 以上）
 
 ```
 node titles/scripts/validate_and_merge.ts
 node titles/scripts/simulate.ts
+node titles/scripts/build_embed.ts
 ```
 
 ## 決め方
@@ -50,7 +52,9 @@ node titles/scripts/simulate.ts
 - Core が「の」で始まらない。同じ Tier の Prefix × Core すべての組み合わせで
   「のの」・同じ漢字2文字の重なり・同じルビ単語の重なりがない
 
-## アプリに組み込むときのメモ
+## アプリでの使い方（v0.9.0）
 
-- Prefix に「直近5レベルの伸び」が要るので、アプリ側でレベルごとの割り振りの記録を残す必要があります。
+- ステータスを「確定」するたびに、そのときのレベルと振った数を `statLog` に保存します。
+- 「直近5レベルの伸び」= 今のレベルから数えて5レベル以内に確定した分の合計です。v0.8.0 以前に振った分は記録がないので、累積の振り方で代わりに決めます。
 - 入力の `stats` は初期値10を含めた今の値、`initialStats` は省略時すべて10です。
+- 二つ名は上の帯（レベルの下）に出ます。振り分け中は「確定すると：…」で見込みが出ます。変わったときはお知らせが出ます。

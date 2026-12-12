@@ -45,6 +45,12 @@ main{max-width:560px;margin:0 auto}
 .lv{display:flex;align-items:baseline;gap:10px;margin:0}
 .lv b{font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
 .lv span{font-size:17px;font-weight:600}
+.title{margin:4px 0 0;font-weight:800;font-size:19px;line-height:1.35}
+.title small{display:block;font-size:12px;font-weight:600;opacity:.75;letter-spacing:.02em}
+.title.none{font-size:14px;font-weight:600;opacity:.8}
+.title.secret b{background:linear-gradient(90deg,#b8860b,#e0b84a,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tprev{font-size:14px;font-weight:700;margin:8px 0 0}
+.tprev small{display:block;font-size:12px;font-weight:600;color:var(--sub)}
 .bar{height:14px;border-radius:7px;background:var(--track);overflow:hidden;margin:10px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:7px;transition:width .4s}
 .meta{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
@@ -161,7 +167,7 @@ ul.logs li{display:flex;justify-content:space-between;align-items:center;gap:12p
 ul.logs .n{font-weight:700}
 ul.logs .d{font-size:14px;color:var(--sub)}
 ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);z-index:9;padding:12px 20px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .35s;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);z-index:9;padding:12px 20px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .35s;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.4}
 .toast.show{transform:translate(-50%,0)}
 .d .xp{color:var(--accent);font-weight:700}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}.go:active{transform:none}.toast{transition:none}}
@@ -173,6 +179,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   <header class="status" aria-label="ステータス">
     <p class="app">レベリング</p>
     <p class="lv"><b id="lv">Lv1</b><span id="next">あと291XP</span></p>
+    <p class="title none" id="title-now" aria-label="二つ名"><b id="title-txt">二つ名はLv5でもらえます</b><small id="title-ruby"></small></p>
     <div class="bar" role="progressbar" aria-label="次のレベルまで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lvbar"></i></div>
     <div class="meta"><span id="total">合計 0XP</span><span>次のレベルまで</span></div>
     <p class="hint" style="margin:6px 0 0;color:inherit" hidden id="pt-note">振れるポイントがあります<span class="ptbadge" id="pt-badge"></span></p>
@@ -186,8 +193,9 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     <div class="stats">
       <h2 id="h-stat">ステータス <span class="pts">振れるポイント <b id="pt-left">0</b></span></h2>
       <div id="stats"></div>
+      <p class="tprev" id="title-prev" hidden></p>
       <div class="stbtns"><button type="button" id="st-reset" disabled>取り消し</button><button type="button" class="ok" id="st-ok" disabled>確定</button></div>
-      <p class="hint" id="st-msg">どの項目も10から始まり、レベルが1上がるごとに5ポイントもらえます。＋／−で仮に振ってから「確定」で保存します。確定したポイントは戻せません。</p>
+      <p class="hint" id="st-msg">どの項目も10から始まり、レベルが1上がるごとに5ポイントもらえます。＋／−で仮に振ってから「確定」で保存します。確定したポイントは戻せません。振り方によって、5レベルごとに二つ名が変わります。</p>
     </div>
   </section>
 
@@ -252,9 +260,179 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 </main>
 
 <script>
+// 二つ名の生成エンジン（titles/scripts/build_embed.ts で自動生成。直接は直さない）
+const TITLES = (() => {
+const STAT_KEYS = ['STR', 'VIT', 'AGI', 'INT', 'SEN'];
+// 二つ名（称号）生成エンジン
+// 同じ入力からは必ず同じ称号を返す純粋関数。乱数は使わない。
+// 評価の順番: 隠し称号 → Core（ビルド） → Prefix（直近の伸び）
+
+const TITLE_STEP = 5;
+const MAX_LEVEL = 1000;
+const DEFAULT_INITIAL = 10;
+
+/** 称号を決めるレベル（5刻み）。Lv5未満は null */
+function titleLevelOf(level) {
+  const lv = Math.min(MAX_LEVEL, Math.floor(level));
+  if (lv < TITLE_STEP) return null;
+  return Math.floor(lv / TITLE_STEP) * TITLE_STEP;
+}
+
+/** Tier: Lv5〜95 → 1, Lv100〜195 → 2 … Lv900〜1000 → 10 */
+function tierOf(titleLevel) {
+  return Math.min(10, Math.floor(titleLevel / 100) + 1);
+}
+
+/** fullText と fullRubyText を作る */
+function composeText(segments) {
+  const fullText = segments.map((s) => s.text).join('');
+  const rubies = segments.filter((s) => s.ruby).map((s) => s.ruby);
+  const fullRubyText = rubies.length > 0 ? `${fullText}（${rubies.join('・')}）` : fullText;
+  return { fullText, fullRubyText };
+}
+
+/** ステータスを値の大きい順に並べる（同じ値は STAT_KEYS の順） */
+function rankStats(values) {
+  return [...STAT_KEYS].sort((a, b) => values[b] - values[a] || STAT_KEYS.indexOf(a) - STAT_KEYS.indexOf(b));
+}
+
+function pairKey(a, b) {
+  const [x, y] = STAT_KEYS.indexOf(a) < STAT_KEYS.indexOf(b) ? [a, b] : [b, a];
+  return `${x}_${y}`;
+}
+
+function initialOf(input) {
+  return input.initialStats ?? { STR: DEFAULT_INITIAL, VIT: DEFAULT_INITIAL, AGI: DEFAULT_INITIAL, INT: DEFAULT_INITIAL, SEN: DEFAULT_INITIAL };
+}
+
+/** 初期値から振ったポイント（マイナスにはしない） */
+function allocatedOf(input) {
+  const init = initialOf(input);
+  const out = {};
+  for (const k of STAT_KEYS) out[k] = Math.max(0, input.stats[k] - init[k]);
+  return out;
+}
+
+/** 隠し称号の判定。当てはまらなければ null */
+function detectSecret(input, titleLevel) {
+  const level = Math.min(MAX_LEVEL, Math.floor(input.level));
+  const init = initialOf(input);
+  const alloc = allocatedOf(input);
+  const allocTotal = STAT_KEYS.reduce((s, k) => s + alloc[k], 0);
+  const raised = STAT_KEYS.filter((k) => input.stats[k] !== init[k]);
+  const atInit = (k) => input.stats[k] === init[k];
+
+  if (level >= 1000) return 'SECRET_MILLENNIUM_GOD';
+
+  if (level >= 100 && titleLevel % 100 === 0 && allocTotal > 0) {
+    const v = input.stats.STR;
+    if (STAT_KEYS.every((k) => input.stats[k] === v)) return 'SECRET_PERFECT_BALANCE';
+  }
+
+  if (level >= 100 && raised.length === 1) return 'SECRET_PURE_ONE';
+
+  if (level >= 300 && allocTotal > 0) {
+    if (atInit('VIT') && (alloc.STR + alloc.AGI) / allocTotal >= 0.8) return 'SECRET_GLASS_CANNON';
+    if (atInit('STR') && (alloc.VIT + alloc.SEN) / allocTotal >= 0.8) return 'SECRET_PACIFIST';
+  }
+  return null;
+}
+
+/** Core: ビルドと index（0〜3）を決める */
+function decideCore(stats) {
+  const order = rankStats(stats);
+  const total = STAT_KEYS.reduce((s, k) => s + stats[k], 0);
+  if (total <= 0) return { build: 'BALANCED', index: 0 };
+  const [k1, k2, k3] = order;
+  const top1 = stats[k1], top2 = stats[k2], top3 = stats[k3];
+  const min = stats[order[4]];
+
+  const spread = (top1 - min) / total;
+  if (spread < 0.10) {
+    return { build: 'BALANCED', index: Math.min(3, Math.floor(spread / 0.025)) };
+  }
+
+  const gap12 = (top1 - top2) / total;
+  const gap23 = (top2 - top3) / total;
+  if (gap12 < 0.15 && gap23 >= 0.10) {
+    return { build: pairKey(k1, k2), index: Math.min(3, Math.floor(gap12 / 0.0375)) };
+  }
+
+  const index = gap12 < 0.15 ? 0 : gap12 < 0.30 ? 1 : gap12 < 0.50 ? 2 : 3;
+  return { build: k1, index };
+}
+
+/** Prefix: 直近5レベルで一番伸びたステータスと index（0〜3）を決める */
+function decidePrefix(input) {
+  const recent = input.recentGrowth;
+  const recentTotal = STAT_KEYS.reduce((s, k) => s + Math.max(0, recent[k]), 0);
+
+  // 直近の伸びが無いときは、これまでに振ったポイントで代わりに決める
+  const alloc = allocatedOf(input);
+  const base = recentTotal > 0 ? recent : alloc;
+  const baseTotal = recentTotal > 0 ? recentTotal : STAT_KEYS.reduce((s, k) => s + alloc[k], 0);
+
+  // 一番伸びた順。同じなら累積値が高い方、さらに同じなら STAT_KEYS の順
+  const stat = [...STAT_KEYS].sort((a, b) =>
+    base[b] - base[a] || input.stats[b] - input.stats[a] || STAT_KEYS.indexOf(a) - STAT_KEYS.indexOf(b))[0];
+
+  if (baseTotal <= 0) return { stat, index: 3 };
+  const focus = Math.max(0, base[stat]) / baseTotal;
+  const index = focus >= 1 ? 0 : focus >= 0.8 ? 1 : focus >= 0.6 ? 2 : 3;
+  return { stat, index };
+}
+
+/** 二つ名を生成する。Lv5未満は null */
+function generateTitle(
+  input,
+  parts,
+  secrets,
+) {
+  const titleLevel = titleLevelOf(input.level);
+  if (titleLevel === null) return null;
+  const tier = tierOf(titleLevel);
+
+  // 1. 隠し称号
+  const secretId = detectSecret(input, titleLevel);
+  if (secretId) {
+    const secret = secrets.secrets.find((s) => s.id === secretId);
+    if (secret) {
+      const segments = secret.title.segments.map((s) => ({ ...s }));
+      return { ...composeText(segments), segments, isSecret: true, tier, titleLevel, secretId };
+    }
+  }
+
+  const dict = parts.tiers[`${tier}`];
+  if (!dict) throw new Error(`Tier ${tier} の辞書がありません`);
+
+  // 2. Core
+  const core = decideCore(input.stats);
+  const corePart= dict.core[core.build][core.index];
+
+  // 3. Prefix
+  const prefix = decidePrefix(input);
+  const prefixPart= dict.prefix[prefix.stat][prefix.index];
+
+  const segments = [...prefixPart.segments, ...corePart.segments].map((s) => ({ ...s }));
+  return {
+    ...composeText(segments),
+    segments,
+    isSecret: false,
+    tier,
+    titleLevel,
+    build: core.build,
+    coreIndex: core.index,
+    prefixStat: prefix.stat,
+    prefixIndex: prefix.index,
+  };
+}
+const PARTS = {"tiers":{"1":{"prefix":{"STR":[{"segments":[{"text":"ひたすら鍛える"}]},{"segments":[{"text":"力こぶを誇る"}]},{"segments":[{"text":"腕まくりした"}]},{"segments":[{"text":"少し腕の立つ"}]}],"VIT":[{"segments":[{"text":"根性一筋の"}]},{"segments":[{"text":"打たれ強い"}]},{"segments":[{"text":"粘り腰の"}]},{"segments":[{"text":"少しタフな"}]}],"AGI":[{"segments":[{"text":"駆け足一筋の"}]},{"segments":[{"text":"すばしっこい"}]},{"segments":[{"text":"身軽な"}]},{"segments":[{"text":"少し足の速い"}]}],"INT":[{"segments":[{"text":"学び一筋の"}]},{"segments":[{"text":"物覚えのいい"}]},{"segments":[{"text":"本好きの"}]},{"segments":[{"text":"少し賢い"}]}],"SEN":[{"segments":[{"text":"勘一筋の"}]},{"segments":[{"text":"目ざとい"}]},{"segments":[{"text":"耳の良い"}]},{"segments":[{"text":"少し鋭い"}]}]},"core":{"STR":[{"segments":[{"text":"見習い戦士"}]},{"segments":[{"text":"腕自慢の闘士"}]},{"segments":[{"text":"暴れ子熊"}]},{"segments":[{"text":"怪力無双の小僧"}]}],"VIT":[{"segments":[{"text":"見習い盾持ち"}]},{"segments":[{"text":"我慢強い門番"}]},{"segments":[{"text":"石頭の子ヤギ"}]},{"segments":[{"text":"不倒の村人"}]}],"AGI":[{"segments":[{"text":"見習い斥候"}]},{"segments":[{"text":"韋駄天小僧"}]},{"segments":[{"text":"疾風の子ウサギ"}]},{"segments":[{"text":"電光の子リス"}]}],"INT":[{"segments":[{"text":"見習い魔法使い"}]},{"segments":[{"text":"村の物知り博士"}]},{"segments":[{"text":"知恵袋の子フクロウ"}]},{"segments":[{"text":"天才児"}]}],"SEN":[{"segments":[{"text":"見習い狩人"}]},{"segments":[{"text":"夜目の利く番犬"}]},{"segments":[{"text":"鼻利きの子ギツネ"}]},{"segments":[{"text":"第六感の村人"}]}],"STR_VIT":[{"segments":[{"text":"見習い重戦士"}]},{"segments":[{"text":"力自慢の木こり"}]},{"segments":[{"text":"頑丈な子イノシシ"}]},{"segments":[{"text":"鉄腕の荷運び"}]}],"STR_AGI":[{"segments":[{"text":"見習い剣士"}]},{"segments":[{"text":"喧嘩早い若武者"}]},{"segments":[{"text":"跳ねる子ヒョウ"}]},{"segments":[{"text":"突撃小僧"}]}],"STR_INT":[{"segments":[{"text":"見習い魔法剣士"}]},{"segments":[{"text":"頭脳派の力持ち"}]},{"segments":[{"text":"作戦好きの子ザル"}]},{"segments":[{"text":"筋肉学者"}]}],"STR_SEN":[{"segments":[{"text":"見習い格闘家"}]},{"segments":[{"text":"野生の勘の木こり"}]},{"segments":[{"text":"嗅ぎ分ける子オオカミ"}]},{"segments":[{"text":"山育ちの暴れん坊"}]}],"VIT_AGI":[{"segments":[{"text":"見習い旅人"}]},{"segments":[{"text":"走り続ける郵便屋"}]},{"segments":[{"text":"粘り強い子ジカ"}]},{"segments":[{"text":"不眠の伝令"}]}],"VIT_INT":[{"segments":[{"text":"見習い僧侶"}]},{"segments":[{"text":"物静かな書庫番"}]},{"segments":[{"text":"粘り勝ちの子ガメ"}]},{"segments":[{"text":"不屈の勉強家"}]}],"VIT_SEN":[{"segments":[{"text":"見習い修行僧"}]},{"segments":[{"text":"薬草摘みの村人"}]},{"segments":[{"text":"耳ざとい子グマ"}]},{"segments":[{"text":"滝に打たれる若者"}]}],"AGI_INT":[{"segments":[{"text":"見習い手品師"}]},{"segments":[{"text":"機転の利く使い走り"}]},{"segments":[{"text":"いたずら子ネコ"}]},{"segments":[{"text":"神出鬼没の小僧"}]}],"AGI_SEN":[{"segments":[{"text":"見習い弓使い"}]},{"segments":[{"text":"木登り上手の子ザル"}]},{"segments":[{"text":"風読みの子ツバメ"}]},{"segments":[{"text":"忍び足の見張り番"}]}],"INT_SEN":[{"segments":[{"text":"見習い占い師"}]},{"segments":[{"text":"星を数える子供"}]},{"segments":[{"text":"夢見る子フクロウ"}]},{"segments":[{"text":"予知夢を見る村人"}]}],"BALANCED":[{"segments":[{"text":"均整のとれた村人"}]},{"segments":[{"text":"何でも屋"}]},{"segments":[{"text":"器用貧乏"}]},{"segments":[{"text":"気まぐれな冒険者"}]}]}},"2":{"prefix":{"STR":[{"segments":[{"text":"剛力一筋の"}]},{"segments":[{"text":"豪腕の"}]},{"segments":[{"text":"鍛え抜かれた"}]},{"segments":[{"text":"力強き"}]}],"VIT":[{"segments":[{"text":"鉄壁一筋の"}]},{"segments":[{"text":"不撓の"}]},{"segments":[{"text":"頑健なる"}]},{"segments":[{"text":"粘り強き"}]}],"AGI":[{"segments":[{"text":"疾走一筋の"}]},{"segments":[{"text":"俊足の"}]},{"segments":[{"text":"軽業の"}]},{"segments":[{"text":"素早き"}]}],"INT":[{"segments":[{"text":"研鑽一筋の"}]},{"segments":[{"text":"博識の"}]},{"segments":[{"text":"聡明なる"}]},{"segments":[{"text":"賢き"}]}],"SEN":[{"segments":[{"text":"観察一筋の"}]},{"segments":[{"text":"鷹の目の"}]},{"segments":[{"text":"鋭敏なる"}]},{"segments":[{"text":"勘の良い"}]}]},"core":{"STR":[{"segments":[{"text":"熟練の闘士"}]},{"segments":[{"text":"剛腕の猛将"}]},{"segments":[{"text":"猛り狂う大熊"}]},{"segments":[{"text":"一撃必殺の達人"}]}],"VIT":[{"segments":[{"text":"歴戦の重騎士"}]},{"segments":[{"text":"不動の守護者"}]},{"segments":[{"text":"鋼の甲羅を持つ大亀"}]},{"segments":[{"text":"千撃に耐える達人"}]}],"AGI":[{"segments":[{"text":"熟練の斥候"}]},{"segments":[{"text":"疾風の剣客"}]},{"segments":[{"text":"大地を駆ける狼"}]},{"segments":[{"text":"神速の達人"}]}],"INT":[{"segments":[{"text":"熟練の魔導士"}]},{"segments":[{"text":"碩学の賢者"}]},{"segments":[{"text":"万巻を読み解く学匠"}]},{"segments":[{"text":"大魔導の達人"}]}],"SEN":[{"segments":[{"text":"熟練の狩人"}]},{"segments":[{"text":"千里眼の射手"}]},{"segments":[{"text":"闇夜の猛禽"}]},{"segments":[{"text":"心眼の達人"}]}],"STR_VIT":[{"segments":[{"text":"熟練の重戦士"}]},{"segments":[{"text":"鋼の斧使い"}]},{"segments":[{"text":"岩をも砕く猛牛"}]},{"segments":[{"text":"不沈の剛将"}]}],"STR_AGI":[{"segments":[{"text":"熟練の剣士"}]},{"segments":[{"text":"疾風の剣豪"}]},{"segments":[{"text":"獲物を狩る黒豹"}]},{"segments":[{"text":"瞬撃の武芸者"}]}],"STR_INT":[{"segments":[{"text":"熟練の魔法剣士"}]},{"segments":[{"text":"智将"}]},{"segments":[{"text":"戦術を操る大鷲"}]},{"segments":[{"text":"剣と魔の達人"}]}],"STR_SEN":[{"segments":[{"text":"熟練の拳法家"}]},{"segments":[{"text":"野生の格闘家"}]},{"segments":[{"text":"群れを率いる銀狼"}]},{"segments":[{"text":"気配を断つ武人"}]}],"VIT_AGI":[{"segments":[{"text":"熟練の旅人"}]},{"segments":[{"text":"不眠不休の伝令"}]},{"segments":[{"text":"荒野を渡る駿馬"}]},{"segments":[{"text":"倒れぬ韋駄天"}]}],"VIT_INT":[{"segments":[{"text":"熟練の僧侶"}]},{"segments":[{"text":"癒しの賢者"}]},{"segments":[{"text":"長き時を生きる古亀"}]},{"segments":[{"text":"不屈の錬金術師"}]}],"VIT_SEN":[{"segments":[{"text":"熟練の修行僧"}]},{"segments":[{"text":"山籠もりの行者"}]},{"segments":[{"text":"雪山の白熊"}]},{"segments":[{"text":"気を操る達人"}]}],"AGI_INT":[{"segments":[{"text":"熟練の奇術師"}]},{"segments":[{"text":"策士"}]},{"segments":[{"text":"化かし上手の古狐"}]},{"segments":[{"text":"神出鬼没の軍師"}]}],"AGI_SEN":[{"segments":[{"text":"熟練の弓兵"}]},{"segments":[{"text":"狙撃の名手"}]},{"segments":[{"text":"空を裂く隼"}]},{"segments":[{"text":"百発百中の達人"}]}],"INT_SEN":[{"segments":[{"text":"熟練の占星術師"}]},{"segments":[{"text":"星読みの賢者"}]},{"segments":[{"text":"月夜の白梟"}]},{"segments":[{"text":"未来視の達人"}]}],"BALANCED":[{"segments":[{"text":"均衡の達人"}]},{"segments":[{"text":"万能の冒険者"}]},{"segments":[{"text":"変幻自在の旅人"}]},{"segments":[{"text":"型破りの風来坊"}]}]}},"3":{"prefix":{"STR":[{"segments":[{"text":"剛勇無双","ruby":"ブレイブ"},{"text":"の"}]},{"segments":[{"text":"豪胆","ruby":"マイティ"},{"text":"たる"}]},{"segments":[{"text":"猛き","ruby":"ワイルド"}]},{"segments":[{"text":"力","ruby":"パワー"},{"text":"を宿す"}]}],"VIT":[{"segments":[{"text":"金剛不壊","ruby":"アダマント"},{"text":"の"}]},{"segments":[{"text":"難攻不落","ruby":"フォートレス"},{"text":"たる"}]},{"segments":[{"text":"不屈","ruby":"タフネス"},{"text":"の"}]},{"segments":[{"text":"堅牢","ruby":"ソリッド"},{"text":"なる"}]}],"AGI":[{"segments":[{"text":"電光石火","ruby":"ライトニング"},{"text":"の"}]},{"segments":[{"text":"迅速","ruby":"スウィフト"},{"text":"たる"}]},{"segments":[{"text":"風","ruby":"ウィンド"},{"text":"を纏う"}]},{"segments":[{"text":"軽やか","ruby":"ライト"},{"text":"なる"}]}],"INT":[{"segments":[{"text":"叡智","ruby":"ウィズダム"},{"text":"の"}]},{"segments":[{"text":"碩学","ruby":"スカラー"},{"text":"たる"}]},{"segments":[{"text":"魔力","ruby":"マナ"},{"text":"を宿す"}]},{"segments":[{"text":"明晰","ruby":"クレバー"},{"text":"なる"}]}],"SEN":[{"segments":[{"text":"心眼","ruby":"インサイト"},{"text":"の"}]},{"segments":[{"text":"鷹の目","ruby":"ホークアイ"},{"text":"たる"}]},{"segments":[{"text":"直感","ruby":"インスティンクト"},{"text":"を宿す"}]},{"segments":[{"text":"冴え渡る","ruby":"シャープ"}]}]},"core":{"STR":[{"segments":[{"text":"英雄","ruby":"ヒーロー"}]},{"segments":[{"text":"剛腕の覇者","ruby":"チャンピオン"}]},{"segments":[{"text":"竜殺し","ruby":"ドラゴンスレイヤー"}]},{"segments":[{"text":"怪力の巨人","ruby":"タイタン"}]}],"VIT":[{"segments":[{"text":"聖騎士","ruby":"パラディン"}]},{"segments":[{"text":"鉄壁の守護者","ruby":"ガーディアン"}]},{"segments":[{"text":"岩の巨兵","ruby":"ゴーレム"}]},{"segments":[{"text":"不死身の英傑","ruby":"イモータル"}]}],"AGI":[{"segments":[{"text":"疾風の英雄","ruby":"ゲイル"}]},{"segments":[{"text":"神速の剣士","ruby":"ソニックブレイド"}]},{"segments":[{"text":"天馬","ruby":"ペガサス"}]},{"segments":[{"text":"稲妻の申し子","ruby":"ボルト"}]}],"INT":[{"segments":[{"text":"大魔導士","ruby":"アークメイジ"}]},{"segments":[{"text":"賢者","ruby":"セージ"}]},{"segments":[{"text":"知恵の幻獣","ruby":"スフィンクス"}]},{"segments":[{"text":"禁術使い","ruby":"フォービドゥン"}]}],"SEN":[{"segments":[{"text":"名うての狩人","ruby":"ハンター"}]},{"segments":[{"text":"遠見の英傑","ruby":"ファーサイト"}]},{"segments":[{"text":"幻獣を狩る者","ruby":"ビーストハンター"}]},{"segments":[{"text":"明鏡止水の人","ruby":"クリアマインド"}]}],"STR_VIT":[{"segments":[{"text":"重装の英雄","ruby":"ヘヴィウォリアー"}]},{"segments":[{"text":"狂戦士","ruby":"バーサーカー"}]},{"segments":[{"text":"不沈の鬼神","ruby":"アンシンカブル"}]},{"segments":[{"text":"城壁の巨人","ruby":"ギガント"}]}],"STR_AGI":[{"segments":[{"text":"剣聖","ruby":"ソードマスター"}]},{"segments":[{"text":"瞬撃の豪傑","ruby":"ブリッツ"}]},{"segments":[{"text":"獅子鷲","ruby":"グリフォン"}]},{"segments":[{"text":"電撃の剣闘士","ruby":"グラディエーター"}]}],"STR_INT":[{"segments":[{"text":"魔法剣士","ruby":"ルーンナイト"}]},{"segments":[{"text":"軍神の申し子","ruby":"ストラテジスト"}]},{"segments":[{"text":"魔剣使い","ruby":"ミスティックブレード"}]},{"segments":[{"text":"知略の英雄","ruby":"タクティシャン"}]}],"STR_SEN":[{"segments":[{"text":"拳聖","ruby":"グラップラー"}]},{"segments":[{"text":"獣王拳の使い手","ruby":"ビーストファング"}]},{"segments":[{"text":"魔狼","ruby":"フェンリル"}]},{"segments":[{"text":"殺気を読む豪傑","ruby":"ウォーセンス"}]}],"VIT_AGI":[{"segments":[{"text":"旅の英雄","ruby":"ワンダラー"}]},{"segments":[{"text":"荒野の踏破者","ruby":"パスファインダー"}]},{"segments":[{"text":"一角獣","ruby":"ユニコーン"}]},{"segments":[{"text":"終わりなき疾走者","ruby":"エンドレスランナー"}]}],"VIT_INT":[{"segments":[{"text":"司教","ruby":"ビショップ"}]},{"segments":[{"text":"癒しの大賢者","ruby":"ハイヒーラー"}]},{"segments":[{"text":"古き守護獣","ruby":"エルダーガーディアン"}]},{"segments":[{"text":"賢者の錬金術師","ruby":"アルケミスト"}]}],"VIT_SEN":[{"segments":[{"text":"聖僧","ruby":"モンク"}]},{"segments":[{"text":"気功の達人","ruby":"チャクラマスター"}]},{"segments":[{"text":"霊山の白虎","ruby":"ホワイトタイガー"}]},{"segments":[{"text":"不動の行者","ruby":"イモービル"}]}],"AGI_INT":[{"segments":[{"text":"幻術師","ruby":"イリュージョニスト"}]},{"segments":[{"text":"神算の策士","ruby":"トリックスター"}]},{"segments":[{"text":"九尾の狐","ruby":"ナインテイル"}]},{"segments":[{"text":"風の魔術師","ruby":"ウィンドメイジ"}]}],"AGI_SEN":[{"segments":[{"text":"狙撃手","ruby":"スナイパー"}]},{"segments":[{"text":"風の射手","ruby":"ウィンドアーチャー"}]},{"segments":[{"text":"隼の化身","ruby":"ファルコン"}]},{"segments":[{"text":"音無き暗殺者","ruby":"サイレントアサシン"}]}],"INT_SEN":[{"segments":[{"text":"予言者","ruby":"プロフェット"}]},{"segments":[{"text":"占星の大家","ruby":"アストロロジャー"}]},{"segments":[{"text":"夢を渡る白梟","ruby":"ドリームオウル"}]},{"segments":[{"text":"運命を視る者","ruby":"フェイトシーカー"}]}],"BALANCED":[{"segments":[{"text":"均衡の英雄","ruby":"バランサー"}]},{"segments":[{"text":"万能の勇士","ruby":"オールラウンダー"}]},{"segments":[{"text":"変幻の幻獣","ruby":"キメラ"}]},{"segments":[{"text":"七つの顔を持つ者","ruby":"メニーフェイス"}]}]}},"4":{"prefix":{"STR":[{"segments":[{"text":"破壊","ruby":"デストロイ"},{"text":"を極めし"}]},{"segments":[{"text":"天変地異","ruby":"カタストロフ"},{"text":"の"}]},{"segments":[{"text":"苛烈","ruby":"ヴァイオレンス"},{"text":"なる"}]},{"segments":[{"text":"剛力","ruby":"ストレングス"},{"text":"を纏う"}]}],"VIT":[{"segments":[{"text":"不滅","ruby":"インデストラクティブ"},{"text":"を極めし"}]},{"segments":[{"text":"金城鉄壁","ruby":"イージス"},{"text":"の"}]},{"segments":[{"text":"悠久","ruby":"エターナル"},{"text":"なる"}]},{"segments":[{"text":"堅固","ruby":"フォーティチュード"},{"text":"を纏う"}]}],"AGI":[{"segments":[{"text":"神速","ruby":"ソニック"},{"text":"を極めし"}]},{"segments":[{"text":"迅雷","ruby":"サンダー"},{"text":"の"}]},{"segments":[{"text":"縮地","ruby":"ブリンク"},{"text":"なる"}]},{"segments":[{"text":"疾風","ruby":"ゲイル"},{"text":"を纏う"}]}],"INT":[{"segments":[{"text":"叡智","ruby":"ウィズダム"},{"text":"を極めし"}]},{"segments":[{"text":"禁忌","ruby":"タブー"},{"text":"の"}]},{"segments":[{"text":"深淵","ruby":"アビス"},{"text":"なる"}]},{"segments":[{"text":"秘術","ruby":"ソーサリー"},{"text":"を纏う"}]}],"SEN":[{"segments":[{"text":"超感覚","ruby":"エクストラセンス"},{"text":"を極めし"}]},{"segments":[{"text":"天眼","ruby":"ヘヴンズアイ"},{"text":"の"}]},{"segments":[{"text":"先見","ruby":"プレコグ"},{"text":"なる"}]},{"segments":[{"text":"殺気","ruby":"オーラ"},{"text":"を纏う"}]}]},"core":{"STR":[{"segments":[{"text":"伝説の闘士","ruby":"レジェンド"}]},{"segments":[{"text":"災厄の猛将","ruby":"カラミティ"}]},{"segments":[{"text":"修羅","ruby":"アシュラ"}]},{"segments":[{"text":"暴虐の化身","ruby":"ベヒモス"}]}],"VIT":[{"segments":[{"text":"伝説の重騎士","ruby":"レジェンドナイト"}]},{"segments":[{"text":"不落の要塞","ruby":"フォートレス"}]},{"segments":[{"text":"超越せし巨兵","ruby":"コロッサス"}]},{"segments":[{"text":"不壊の超越者","ruby":"インヴィンシブル"}]}],"AGI":[{"segments":[{"text":"伝説の疾走者","ruby":"レジェンドランナー"}]},{"segments":[{"text":"災厄の旋風","ruby":"テンペスト"}]},{"segments":[{"text":"時を置き去る者","ruby":"オーバークロック"}]},{"segments":[{"text":"残像の超越者","ruby":"アフターイメージ"}]}],"INT":[{"segments":[{"text":"伝説の大魔導","ruby":"グランドメイジ"}]},{"segments":[{"text":"禁書の主","ruby":"グリモワール"}]},{"segments":[{"text":"災厄の術者","ruby":"カラミティキャスター"}]},{"segments":[{"text":"理の超越者","ruby":"トランセンダー"}]}],"SEN":[{"segments":[{"text":"伝説の狩人","ruby":"レジェンドハンター"}]},{"segments":[{"text":"万物を見通す者","ruby":"オールシーイング"}]},{"segments":[{"text":"災厄の予見者","ruby":"ドゥームセイヤー"}]},{"segments":[{"text":"無我の超越者","ruby":"ノーマインド"}]}],"STR_VIT":[{"segments":[{"text":"伝説の重戦士","ruby":"レジェンドウォリアー"}]},{"segments":[{"text":"怒れる巨人","ruby":"レイジングジャイアント"}]},{"segments":[{"text":"不壊の鬼神","ruby":"アンブレイカブル"}]},{"segments":[{"text":"災厄の巨鬼","ruby":"カラミティオーガ"}]}],"STR_AGI":[{"segments":[{"text":"伝説の剣聖","ruby":"レジェンドブレード"}]},{"segments":[{"text":"一閃の災厄","ruby":"フラッシュカラミティ"}]},{"segments":[{"text":"嵐の剣鬼","ruby":"ストームブレイド"}]},{"segments":[{"text":"音を超えし剣士","ruby":"ソニックセイバー"}]}],"STR_INT":[{"segments":[{"text":"伝説の魔法剣士","ruby":"ミスティックナイト"}]},{"segments":[{"text":"戦略の超越者","ruby":"グランドストラテジスト"}]},{"segments":[{"text":"魔剣の災厄","ruby":"カースドブレイド"}]},{"segments":[{"text":"理と剛の覇者","ruby":"ロジカルパワー"}]}],"STR_SEN":[{"segments":[{"text":"伝説の拳聖","ruby":"レジェンドフィスト"}]},{"segments":[{"text":"獣の超越者","ruby":"ビーストトランセンド"}]},{"segments":[{"text":"魔狼の主","ruby":"ウルフロード"}]},{"segments":[{"text":"闘気の災厄","ruby":"バトルオーラ"}]}],"VIT_AGI":[{"segments":[{"text":"伝説の踏破者","ruby":"レジェンドトラベラー"}]},{"segments":[{"text":"果てなき旅人","ruby":"エンドレスワンダラー"}]},{"segments":[{"text":"嵐を駆ける幻馬","ruby":"ストームスティード"}]},{"segments":[{"text":"不死身の疾走者","ruby":"イモータルランナー"}]}],"VIT_INT":[{"segments":[{"text":"伝説の大司教","ruby":"アークビショップ"}]},{"segments":[{"text":"不老の賢者","ruby":"エルダーセージ"}]},{"segments":[{"text":"災厄を封じる者","ruby":"シーラー"}]},{"segments":[{"text":"不朽の錬金王","ruby":"グランドアルケミスト"}]}],"VIT_SEN":[{"segments":[{"text":"伝説の聖僧","ruby":"レジェンドモンク"}]},{"segments":[{"text":"悟りの行者","ruby":"エンライテンド"}]},{"segments":[{"text":"霊峰の主","ruby":"マウンテンロード"}]},{"segments":[{"text":"無心の超越者","ruby":"ゼンマスター"}]}],"AGI_INT":[{"segments":[{"text":"伝説の幻術師","ruby":"ミラージュ"}]},{"segments":[{"text":"災厄の策士","ruby":"カラミティトリックスター"}]},{"segments":[{"text":"千変万化の怪","ruby":"シェイプシフター"}]},{"segments":[{"text":"時空の奇術師","ruby":"タイムトリッカー"}]}],"AGI_SEN":[{"segments":[{"text":"伝説の狙撃手","ruby":"レジェンドスナイパー"}]},{"segments":[{"text":"必中の超越者","ruby":"ブルズアイ"}]},{"segments":[{"text":"災厄の暗殺者","ruby":"カラミティアサシン"}]},{"segments":[{"text":"見えざる刃","ruby":"インビジブルブレード"}]}],"INT_SEN":[{"segments":[{"text":"伝説の予言者","ruby":"オラクル"}]},{"segments":[{"text":"運命の超越者","ruby":"フェイトブレイカー"}]},{"segments":[{"text":"災厄を告げる者","ruby":"ハービンジャー"}]},{"segments":[{"text":"千年先を視る者","ruby":"ミレニアルサイト"}]}],"BALANCED":[{"segments":[{"text":"伝説の均衡者","ruby":"レジェンドバランサー"}]},{"segments":[{"text":"万能の超越者","ruby":"パーフェクトワン"}]},{"segments":[{"text":"災厄と祝福の子","ruby":"カオスチャイルド"}]},{"segments":[{"text":"理を外れし者","ruby":"アノマリー"}]}]}},"5":{"prefix":{"STR":[{"segments":[{"text":"覇道","ruby":"コンクエスト"},{"text":"を征く"}]},{"segments":[{"text":"剛王","ruby":"マイティキング"},{"text":"たる"}]},{"segments":[{"text":"武威","ruby":"マーシャル"},{"text":"の"}]},{"segments":[{"text":"力","ruby":"パワー"},{"text":"を統べる"}]}],"VIT":[{"segments":[{"text":"不壊","ruby":"アンブレイカブル"},{"text":"を誓う"}]},{"segments":[{"text":"城塞王","ruby":"フォートキング"},{"text":"たる"}]},{"segments":[{"text":"庇護","ruby":"ガーディアン"},{"text":"の"}]},{"segments":[{"text":"生命","ruby":"ライフ"},{"text":"を統べる"}]}],"AGI":[{"segments":[{"text":"神速","ruby":"ハイスピード"},{"text":"を征く"}]},{"segments":[{"text":"疾風王","ruby":"ゲイルキング"},{"text":"たる"}]},{"segments":[{"text":"雷光","ruby":"ボルト"},{"text":"の"}]},{"segments":[{"text":"風","ruby":"ウィンド"},{"text":"を統べる"}]}],"INT":[{"segments":[{"text":"真理","ruby":"トゥルース"},{"text":"を征く"}]},{"segments":[{"text":"賢君","ruby":"セージキング"},{"text":"たる"}]},{"segments":[{"text":"秘奥","ruby":"マギア"},{"text":"の"}]},{"segments":[{"text":"知恵","ruby":"ウィズダム"},{"text":"を統べる"}]}],"SEN":[{"segments":[{"text":"天眼","ruby":"ディヴァインアイ"},{"text":"を征く"}]},{"segments":[{"text":"百獣を狩る","ruby":"ビーストハント"}]},{"segments":[{"text":"直感","ruby":"インスティンクト"},{"text":"の"}]},{"segments":[{"text":"気配","ruby":"プレゼンス"},{"text":"を統べる"}]}]},"core":{"STR":[{"segments":[{"text":"闘王","ruby":"グラディエーターキング"}]},{"segments":[{"text":"剛腕の覇王","ruby":"オーバーロード"}]},{"segments":[{"text":"戦場の支配者","ruby":"ウォーロード"}]},{"segments":[{"text":"暴虐の帝","ruby":"タイラント"}]}],"VIT":[{"segments":[{"text":"守護王","ruby":"ガーディアンキング"}]},{"segments":[{"text":"不落の帝","ruby":"ランパートエンペラー"}]},{"segments":[{"text":"大地の支配者","ruby":"アースルーラー"}]},{"segments":[{"text":"不死の王","ruby":"ノーライフキング"}]}],"AGI":[{"segments":[{"text":"疾走王","ruby":"スピードキング"}]},{"segments":[{"text":"風の帝","ruby":"ウィンドエンペラー"}]},{"segments":[{"text":"雷の支配者","ruby":"サンダールーラー"}]},{"segments":[{"text":"瞬刻の覇王","ruby":"インスタントロード"}]}],"INT":[{"segments":[{"text":"魔導王","ruby":"マギキング"}]},{"segments":[{"text":"叡智の帝","ruby":"ワイズエンペラー"}]},{"segments":[{"text":"魔の支配者","ruby":"アークルーラー"}]},{"segments":[{"text":"禁忌の覇王","ruby":"フォービドゥンロード"}]}],"SEN":[{"segments":[{"text":"狩猟の帝","ruby":"ハントエンペラー"}]},{"segments":[{"text":"森羅の王","ruby":"ナチュラルキング"}]},{"segments":[{"text":"千眼の支配者","ruby":"サウザンドアイズ"}]},{"segments":[{"text":"静寂の王","ruby":"サイレントキング"}]}],"STR_VIT":[{"segments":[{"text":"重騎士王","ruby":"ヘヴィキング"}]},{"segments":[{"text":"狂戦の帝","ruby":"バーサークエンペラー"}]},{"segments":[{"text":"不沈の覇王","ruby":"アンシンカブルロード"}]},{"segments":[{"text":"鋼の暴君","ruby":"スティールタイラント"}]}],"STR_AGI":[{"segments":[{"text":"剣王","ruby":"ソードキング"}]},{"segments":[{"text":"閃光の帝","ruby":"フラッシュエンペラー"}]},{"segments":[{"text":"剣の支配者","ruby":"ブレードルーラー"}]},{"segments":[{"text":"嵐の覇王","ruby":"テンペストロード"}]}],"STR_INT":[{"segments":[{"text":"魔剣王","ruby":"ルーンキング"}]},{"segments":[{"text":"軍略の帝","ruby":"ストラテジーエンペラー"}]},{"segments":[{"text":"戦場を統べる賢王","ruby":"ウォーセージ"}]},{"segments":[{"text":"魔と剣の覇王","ruby":"スペルソードロード"}]}],"STR_SEN":[{"segments":[{"text":"拳王","ruby":"フィストキング"}]},{"segments":[{"text":"獣の帝","ruby":"ビーストエンペラー"}]},{"segments":[{"text":"狼の覇王","ruby":"ウルフオーバーロード"}]},{"segments":[{"text":"闘気の支配者","ruby":"オーラルーラー"}]}],"VIT_AGI":[{"segments":[{"text":"放浪王","ruby":"ワンダラーキング"}]},{"segments":[{"text":"大陸の踏破帝","ruby":"コンティネンタルエンペラー"}]},{"segments":[{"text":"駿馬の覇王","ruby":"スティードロード"}]},{"segments":[{"text":"果てなき道の支配者","ruby":"ロードルーラー"}]}],"VIT_INT":[{"segments":[{"text":"聖王","ruby":"ホーリーキング"}]},{"segments":[{"text":"不老の帝","ruby":"エイジレスエンペラー"}]},{"segments":[{"text":"封印の支配者","ruby":"シールルーラー"}]},{"segments":[{"text":"錬金の覇王","ruby":"アルケミーロード"}]}],"VIT_SEN":[{"segments":[{"text":"仙王","ruby":"ハーミットキング"}]},{"segments":[{"text":"悟りの帝","ruby":"エンライテンドエンペラー"}]},{"segments":[{"text":"霊峰の覇王","ruby":"サミットロード"}]},{"segments":[{"text":"静謐の支配者","ruby":"トランキルルーラー"}]}],"AGI_INT":[{"segments":[{"text":"幻王","ruby":"ファントムキング"}]},{"segments":[{"text":"策謀の帝","ruby":"スキームエンペラー"}]},{"segments":[{"text":"千の顔の支配者","ruby":"サウザンドフェイス"}]},{"segments":[{"text":"時の奇術王","ruby":"クロノトリッカー"}]}],"AGI_SEN":[{"segments":[{"text":"狙撃王","ruby":"スナイパーキング"}]},{"segments":[{"text":"天弓の帝","ruby":"スカイボウエンペラー"}]},{"segments":[{"text":"暗殺者の覇王","ruby":"アサシンロード"}]},{"segments":[{"text":"見えざる支配者","ruby":"インビジブルルーラー"}]}],"INT_SEN":[{"segments":[{"text":"予言王","ruby":"オラクルキング"}]},{"segments":[{"text":"星の帝","ruby":"スターエンペラー"}]},{"segments":[{"text":"運命の支配者","ruby":"フェイトルーラー"}]},{"segments":[{"text":"夢幻の覇王","ruby":"ドリームロード"}]}],"BALANCED":[{"segments":[{"text":"均衡の帝","ruby":"バランスエンペラー"}]},{"segments":[{"text":"万能の覇王","ruby":"オムニロード"}]},{"segments":[{"text":"万象の支配者","ruby":"ユニバーサルルーラー"}]},{"segments":[{"text":"混沌の王","ruby":"カオスキング"}]}]}},"6":{"prefix":{"STR":[{"segments":[{"text":"神力","ruby":"ディヴァインパワー"},{"text":"を授かりし"}]},{"segments":[{"text":"武神の加護","ruby":"ウォーブレス"},{"text":"を受けし"}]},{"segments":[{"text":"天威","ruby":"ヘヴンリー"},{"text":"の"}]},{"segments":[{"text":"剛力","ruby":"マイト"},{"text":"を賜る"}]}],"VIT":[{"segments":[{"text":"永命","ruby":"イモータリティ"},{"text":"を授かりし"}]},{"segments":[{"text":"聖盾の加護","ruby":"ホーリーシールド"},{"text":"を受けし"}]},{"segments":[{"text":"神鉄","ruby":"オリハルコン"},{"text":"の"}]},{"segments":[{"text":"生命力","ruby":"バイタリティ"},{"text":"を賜る"}]}],"AGI":[{"segments":[{"text":"韋駄天の脚","ruby":"ゴッドスピード"},{"text":"を授かりし"}]},{"segments":[{"text":"嵐神の加護","ruby":"ウィンドブレス"},{"text":"を受けし"}]},{"segments":[{"text":"天駆","ruby":"スカイウォーク"},{"text":"の"}]},{"segments":[{"text":"俊敏","ruby":"アジリティ"},{"text":"を賜る"}]}],"INT":[{"segments":[{"text":"神智","ruby":"ディヴァインウィズダム"},{"text":"を授かりし"}]},{"segments":[{"text":"星霊の加護","ruby":"アークブレス"},{"text":"を受けし"}]},{"segments":[{"text":"啓示","ruby":"リヴェレーション"},{"text":"の"}]},{"segments":[{"text":"知性","ruby":"インテリジェンス"},{"text":"を賜る"}]}],"SEN":[{"segments":[{"text":"慧眼","ruby":"ゴッドアイ"},{"text":"を授かりし"}]},{"segments":[{"text":"天狼の加護","ruby":"シリウス"},{"text":"を受けし"}]},{"segments":[{"text":"御告げ","ruby":"オラクル"},{"text":"の"}]},{"segments":[{"text":"感覚","ruby":"センス"},{"text":"を賜る"}]}]},"core":{"STR":[{"segments":[{"text":"闘神の使徒","ruby":"ウォーアポストル"}]},{"segments":[{"text":"剛の半神","ruby":"デミゴッド"}]},{"segments":[{"text":"神罰の代行者","ruby":"パニッシャー"}]},{"segments":[{"text":"破壊の御使い","ruby":"デストロイヤー"}]}],"VIT":[{"segments":[{"text":"守護神の使徒","ruby":"ガーディアンアポストル"}]},{"segments":[{"text":"不死の半神","ruby":"イモータルデミゴッド"}]},{"segments":[{"text":"神域の門番","ruby":"ゲートキーパー"}]},{"segments":[{"text":"因果に抗う者","ruby":"フェイトレジスター"}]}],"AGI":[{"segments":[{"text":"風神の使徒","ruby":"ゲイルアポストル"}]},{"segments":[{"text":"神速の半神","ruby":"スウィフトデミゴッド"}]},{"segments":[{"text":"天翔ける代行者","ruby":"スカイランナー"}]},{"segments":[{"text":"光速の御使い","ruby":"ライトスピード"}]}],"INT":[{"segments":[{"text":"魔神の使徒","ruby":"アークアポストル"}]},{"segments":[{"text":"叡智の半神","ruby":"ワイズデミゴッド"}]},{"segments":[{"text":"天啓の代行者","ruby":"リヴィーラー"}]},{"segments":[{"text":"禁断の書の守り手","ruby":"ライブラリアン"}]}],"SEN":[{"segments":[{"text":"狩猟神の使徒","ruby":"ハントアポストル"}]},{"segments":[{"text":"神眼の半神","ruby":"オールシーアー"}]},{"segments":[{"text":"神託の代行者","ruby":"オラクルプロキシ"}]},{"segments":[{"text":"無心の御使い","ruby":"サイレントエンジェル"}]}],"STR_VIT":[{"segments":[{"text":"戦神の盾","ruby":"ウォーシールド"}]},{"segments":[{"text":"狂乱の半神","ruby":"フレンジーデミゴッド"}]},{"segments":[{"text":"不死身の巨神兵","ruby":"タイタンソルジャー"}]},{"segments":[{"text":"神をも砕く重戦士","ruby":"ゴッドクラッシャー"}]}],"STR_AGI":[{"segments":[{"text":"剣神の使徒","ruby":"ブレードアポストル"}]},{"segments":[{"text":"閃光の半神","ruby":"フラッシュデミゴッド"}]},{"segments":[{"text":"神速の剣の代行者","ruby":"ソードプロキシ"}]},{"segments":[{"text":"嵐を斬る御使い","ruby":"ストームカッター"}]}],"STR_INT":[{"segments":[{"text":"軍神の使徒","ruby":"ストラテジーアポストル"}]},{"segments":[{"text":"魔剣の半神","ruby":"ルーンデミゴッド"}]},{"segments":[{"text":"天の軍略の代行者","ruby":"ヘヴンタクティシャン"}]},{"segments":[{"text":"神造の魔剣士","ruby":"ディヴァインスペルソード"}]}],"STR_SEN":[{"segments":[{"text":"拳神の使徒","ruby":"フィストアポストル"}]},{"segments":[{"text":"獣神の半神","ruby":"ビーストデミゴッド"}]},{"segments":[{"text":"神狼の代行者","ruby":"フェンリルプロキシ"}]},{"segments":[{"text":"闘気の御使い","ruby":"オーラエンジェル"}]}],"VIT_AGI":[{"segments":[{"text":"旅神の使徒","ruby":"ワンダーアポストル"}]},{"segments":[{"text":"不尽の半神","ruby":"エンドレスデミゴッド"}]},{"segments":[{"text":"天馬を駆る代行者","ruby":"ペガサスライダー"}]},{"segments":[{"text":"千里を越える御使い","ruby":"サウザンドマイル"}]}],"VIT_INT":[{"segments":[{"text":"聖神の使徒","ruby":"ホーリーアポストル"}]},{"segments":[{"text":"不老の半神","ruby":"エイジレスデミゴッド"}]},{"segments":[{"text":"封印の代行者","ruby":"シールキーパー"}]},{"segments":[{"text":"霊薬を極めし者","ruby":"エリクサーマスター"}]}],"VIT_SEN":[{"segments":[{"text":"仙神の使徒","ruby":"セージアポストル"}]},{"segments":[{"text":"悟りの半神","ruby":"エンライトデミゴッド"}]},{"segments":[{"text":"霊峰の代行者","ruby":"サミットプロキシ"}]},{"segments":[{"text":"静寂の御使い","ruby":"クワイエットエンジェル"}]}],"AGI_INT":[{"segments":[{"text":"幻神の使徒","ruby":"ミラージュアポストル"}]},{"segments":[{"text":"策謀の半神","ruby":"スキームデミゴッド"}]},{"segments":[{"text":"変幻の代行者","ruby":"シェイプシフター"}]},{"segments":[{"text":"時を欺く御使い","ruby":"タイムトリックスター"}]}],"AGI_SEN":[{"segments":[{"text":"弓神の使徒","ruby":"ボウアポストル"}]},{"segments":[{"text":"必中の半神","ruby":"ブルズアイデミゴッド"}]},{"segments":[{"text":"天罰を射る代行者","ruby":"ジャッジメントアロー"}]},{"segments":[{"text":"音無き御使い","ruby":"サイレントウィング"}]}],"INT_SEN":[{"segments":[{"text":"星神の使徒","ruby":"スターアポストル"}]},{"segments":[{"text":"予知の半神","ruby":"プレコグデミゴッド"}]},{"segments":[{"text":"運命の代行者","ruby":"フェイトプロキシ"}]},{"segments":[{"text":"夢を紡ぐ御使い","ruby":"ドリームウィーバー"}]}],"BALANCED":[{"segments":[{"text":"調和の使徒","ruby":"ハーモニーアポストル"}]},{"segments":[{"text":"万能の半神","ruby":"オムニデミゴッド"}]},{"segments":[{"text":"天秤の代行者","ruby":"ライブラプロキシ"}]},{"segments":[{"text":"混沌の御使い","ruby":"カオスエンジェル"}]}]}},"7":{"prefix":{"STR":[{"segments":[{"text":"伝承","ruby":"レゲンダ"},{"text":"に刻まれし"}]},{"segments":[{"text":"破壊","ruby":"デストルクティオ"},{"text":"という概念の"}]},{"segments":[{"text":"暴威","ruby":"フロル"},{"text":"なる"}]},{"segments":[{"text":"剛","ruby":"フォルティス"},{"text":"を体現せし"}]}],"VIT":[{"segments":[{"text":"悠遠","ruby":"アエテルヌス"},{"text":"に刻まれし"}]},{"segments":[{"text":"守護","ruby":"トゥテラ"},{"text":"という概念の"}]},{"segments":[{"text":"不動","ruby":"イモビリス"},{"text":"なる"}]},{"segments":[{"text":"生命","ruby":"ウィータ"},{"text":"を体現せし"}]}],"AGI":[{"segments":[{"text":"刹那","ruby":"モメントゥム"},{"text":"に刻まれし"}]},{"segments":[{"text":"速度","ruby":"ウェロキタス"},{"text":"という概念の"}]},{"segments":[{"text":"迅雷","ruby":"フルメン"},{"text":"なる"}]},{"segments":[{"text":"風","ruby":"ウェントゥス"},{"text":"を体現せし"}]}],"INT":[{"segments":[{"text":"真理","ruby":"ウェリタス"},{"text":"に刻まれし"}]},{"segments":[{"text":"叡智","ruby":"ソフィア"},{"text":"という概念の"}]},{"segments":[{"text":"玄妙","ruby":"アルカナ"},{"text":"なる"}]},{"segments":[{"text":"論理","ruby":"ラティオ"},{"text":"を体現せし"}]}],"SEN":[{"segments":[{"text":"直観","ruby":"インテュイティオ"},{"text":"に刻まれし"}]},{"segments":[{"text":"知覚","ruby":"ペルケプティオ"},{"text":"という概念の"}]},{"segments":[{"text":"虚空","ruby":"ウァクウム"},{"text":"なる"}]},{"segments":[{"text":"心眼","ruby":"アニムス"},{"text":"を体現せし"}]}]},"core":{"STR":[{"segments":[{"text":"戦の神話","ruby":"ウォーミュトス"}]},{"segments":[{"text":"剛力という現象","ruby":"フォルティトゥード"}]},{"segments":[{"text":"天地を砕く者","ruby":"テラフラクトル"}]},{"segments":[{"text":"終末の化身","ruby":"ラグナロク"}]}],"VIT":[{"segments":[{"text":"不壊の神話","ruby":"インウィクタ"}]},{"segments":[{"text":"永劫の城壁","ruby":"アエテルナ・ムルス"}]},{"segments":[{"text":"因果拒絶者","ruby":"カウザ・ネガトル"}]},{"segments":[{"text":"不死という概念","ruby":"イモルタリタス"}]}],"AGI":[{"segments":[{"text":"疾風の神話","ruby":"ゼピュロス"}]},{"segments":[{"text":"光という現象","ruby":"ルクス"}]},{"segments":[{"text":"時を追い越す者","ruby":"クロノス・ウェロクス"}]},{"segments":[{"text":"瞬間の概念","ruby":"インスタンス"}]}],"INT":[{"segments":[{"text":"魔導の神話","ruby":"マギア・ミュトス"}]},{"segments":[{"text":"理の体現者","ruby":"ロゴス・インカルナタ"}]},{"segments":[{"text":"知という現象","ruby":"グノーシス"}]},{"segments":[{"text":"全知の概念","ruby":"オムニスキエンティア"}]}],"SEN":[{"segments":[{"text":"狩猟の神話","ruby":"ウェナトル"}]},{"segments":[{"text":"予兆という現象","ruby":"オーメン"}]},{"segments":[{"text":"万象を感じる者","ruby":"センソリウム"}]},{"segments":[{"text":"無の境地","ruby":"ニヒル"}]}],"STR_VIT":[{"segments":[{"text":"不滅の闘神","ruby":"インモルタリス"}]},{"segments":[{"text":"巨神の神話","ruby":"ティターン"}]},{"segments":[{"text":"大地を割る現象","ruby":"テラクエイク"}]},{"segments":[{"text":"不沈の概念","ruby":"ノン・メルゲンス"}]}],"STR_AGI":[{"segments":[{"text":"剣の神話","ruby":"グラディウス"}]},{"segments":[{"text":"閃光という現象","ruby":"フルグル"}]},{"segments":[{"text":"音速の剣の概念","ruby":"ソニック・エンシス"}]},{"segments":[{"text":"嵐を断つ者","ruby":"テンペスト・ブレイカー"}]}],"STR_INT":[{"segments":[{"text":"魔剣の神話","ruby":"ルーン・ミュトス"}]},{"segments":[{"text":"軍略という概念","ruby":"ストラテゲマ"}]},{"segments":[{"text":"戦と智の化身","ruby":"ミネルウァ"}]},{"segments":[{"text":"剣理の体現者","ruby":"エンシス・ロゴス"}]}],"STR_SEN":[{"segments":[{"text":"拳の神話","ruby":"プグヌス"}]},{"segments":[{"text":"野生という現象","ruby":"フェラ"}]},{"segments":[{"text":"神狼の化身","ruby":"フェンリル"}]},{"segments":[{"text":"闘気という概念","ruby":"アニマ・ベッリ"}]}],"VIT_AGI":[{"segments":[{"text":"旅路の神話","ruby":"オデュッセイア"}]},{"segments":[{"text":"永遠の疾走という現象","ruby":"ペルペトゥウム"}]},{"segments":[{"text":"八脚の天馬","ruby":"スレイプニル"}]},{"segments":[{"text":"果てを越える者","ruby":"ウルトラ・テルミヌム"}]}],"VIT_INT":[{"segments":[{"text":"聖典の神話","ruby":"ビブリア"}]},{"segments":[{"text":"不老という概念","ruby":"アエウム"}]},{"segments":[{"text":"封印の化身","ruby":"シギルム"}]},{"segments":[{"text":"錬金の極致","ruby":"マグヌム・オプス"}]}],"VIT_SEN":[{"segments":[{"text":"仙境の神話","ruby":"エリュシオン"}]},{"segments":[{"text":"悟りという現象","ruby":"サトリ"}]},{"segments":[{"text":"霊峰の化身","ruby":"オリュンポス"}]},{"segments":[{"text":"静寂の概念","ruby":"シレンティウム"}]}],"AGI_INT":[{"segments":[{"text":"幻影の神話","ruby":"ファンタスマ"}]},{"segments":[{"text":"策謀という概念","ruby":"ドルス"}]},{"segments":[{"text":"千変の化身","ruby":"プロテウス"}]},{"segments":[{"text":"時空を欺く者","ruby":"クロノ・トリックスター"}]}],"AGI_SEN":[{"segments":[{"text":"狩人の神話","ruby":"オリオン"}]},{"segments":[{"text":"必中という現象","ruby":"サジッタ"}]},{"segments":[{"text":"見えざる刃の化身","ruby":"インウィシビリス"}]},{"segments":[{"text":"風切る概念","ruby":"アウラ"}]}],"INT_SEN":[{"segments":[{"text":"予言の神話","ruby":"シビュラ"}]},{"segments":[{"text":"運命という概念","ruby":"ファトゥム"}]},{"segments":[{"text":"星辰の化身","ruby":"アストラ"}]},{"segments":[{"text":"夢という現象","ruby":"ソムニウム"}]}],"BALANCED":[{"segments":[{"text":"調和の神話","ruby":"ハルモニア"}]},{"segments":[{"text":"均衡という概念","ruby":"アエクイリブリウム"}]},{"segments":[{"text":"世界を調律する者","ruby":"コスモス・チューナー"}]},{"segments":[{"text":"混沌という現象","ruby":"カオス"}]}]}},"8":{"prefix":{"STR":[{"segments":[{"text":"神威","ruby":"ヌーメン"},{"text":"を振るう"}]},{"segments":[{"text":"覇天の剛力","ruby":"インペリウム"},{"text":"を持つ"}]},{"segments":[{"text":"武の極み","ruby":"アルス・マグナ"},{"text":"なる"}]},{"segments":[{"text":"剛神","ruby":"ヘラクレス"},{"text":"の"}]}],"VIT":[{"segments":[{"text":"神域","ruby":"サンクトゥム"},{"text":"を護る"}]},{"segments":[{"text":"不朽の神体","ruby":"コルプス・アエテルヌム"},{"text":"を持つ"}]},{"segments":[{"text":"不動なる天","ruby":"フィルマメントゥム"},{"text":"の"}]},{"segments":[{"text":"生命神","ruby":"ウィータリス"},{"text":"の"}]}],"AGI":[{"segments":[{"text":"神足","ruby":"ウェロキタス・ディウィナ"},{"text":"を振るう"}]},{"segments":[{"text":"天翔ける神足","ruby":"タラリア"},{"text":"を持つ"}]},{"segments":[{"text":"刹那","ruby":"モメント"},{"text":"なる"}]},{"segments":[{"text":"風神","ruby":"アイオロス"},{"text":"の"}]}],"INT":[{"segments":[{"text":"全知","ruby":"オムニスキウス"},{"text":"を振るう"}]},{"segments":[{"text":"万象の知","ruby":"サピエンティア"},{"text":"を持つ"}]},{"segments":[{"text":"神理","ruby":"ディウィナ・ラティオ"},{"text":"なる"}]},{"segments":[{"text":"魔神","ruby":"アルカヌム"},{"text":"の"}]}],"SEN":[{"segments":[{"text":"神眼","ruby":"オクルス・デイ"},{"text":"を振るう"}]},{"segments":[{"text":"万象の感覚","ruby":"センスス"},{"text":"を持つ"}]},{"segments":[{"text":"神託","ruby":"オラクルム"},{"text":"なる"}]},{"segments":[{"text":"月神","ruby":"セレネ"},{"text":"の"}]}]},"core":{"STR":[{"segments":[{"text":"闘神","ruby":"マルス"}]},{"segments":[{"text":"雷槌の主神","ruby":"トール"}]},{"segments":[{"text":"破壊神","ruby":"デストルクトル"}]},{"segments":[{"text":"武の天帝","ruby":"インペラトル"}]}],"VIT":[{"segments":[{"text":"守護神","ruby":"トゥテラリス"}]},{"segments":[{"text":"不壊の主神","ruby":"アダマス"}]},{"segments":[{"text":"大地の天帝","ruby":"ガイア"}]},{"segments":[{"text":"因果を拒む神","ruby":"アナンケ・ネガトル"}]}],"AGI":[{"segments":[{"text":"南風の神","ruby":"ノトス"}]},{"segments":[{"text":"伝令の主神","ruby":"ヘルメス"}]},{"segments":[{"text":"雷光の神","ruby":"フルミナトル"}]},{"segments":[{"text":"瞬刻の天帝","ruby":"モメントゥム・レクス"}]}],"INT":[{"segments":[{"text":"魔導神","ruby":"マギステル"}]},{"segments":[{"text":"叡智の主神","ruby":"オーディン"}]},{"segments":[{"text":"知の天帝","ruby":"サピエンス・レクス"}]},{"segments":[{"text":"理の体現神","ruby":"ロゴス"}]}],"SEN":[{"segments":[{"text":"狩猟神","ruby":"ディアナ"}]},{"segments":[{"text":"千里眼の主神","ruby":"ヘイムダル"}]},{"segments":[{"text":"予兆の天帝","ruby":"アウグル"}]},{"segments":[{"text":"虚無に至りし神","ruby":"ニヒルム"}]}],"STR_VIT":[{"segments":[{"text":"戦の守護神","ruby":"ベッロナ"}]},{"segments":[{"text":"巨神の天帝","ruby":"ティタン・レクス"}]},{"segments":[{"text":"不滅の闘神王","ruby":"インウィクトゥス・デウス"}]},{"segments":[{"text":"山を背負う神","ruby":"アトラス"}]}],"STR_AGI":[{"segments":[{"text":"剣神","ruby":"グラディウス・デウス"}]},{"segments":[{"text":"閃光の主神","ruby":"フルゴル"}]},{"segments":[{"text":"嵐の天帝","ruby":"テンペスタス"}]},{"segments":[{"text":"神速の剣神","ruby":"ウェロクス・エンシス"}]}],"STR_INT":[{"segments":[{"text":"魔剣の神","ruby":"ルーン・デウス"}]},{"segments":[{"text":"軍略の天帝","ruby":"ストラテゴス"}]},{"segments":[{"text":"智勇の主神","ruby":"アテナ"}]},{"segments":[{"text":"剣と理の神","ruby":"エンシス・ロギコス"}]}],"STR_SEN":[{"segments":[{"text":"拳神","ruby":"プギル"}]},{"segments":[{"text":"獣の主神","ruby":"ケルヌンノス"}]},{"segments":[{"text":"神狼の天帝","ruby":"ルプス・レクス"}]},{"segments":[{"text":"闘気の神","ruby":"アニマ・デウス"}]}],"VIT_AGI":[{"segments":[{"text":"旅の神","ruby":"ウィアトル"}]},{"segments":[{"text":"永遠の疾走神","ruby":"ペルペトゥウス"}]},{"segments":[{"text":"道の主神","ruby":"ヤヌス"}]},{"segments":[{"text":"果てなき天帝","ruby":"インフィニトゥス"}]}],"VIT_INT":[{"segments":[{"text":"聖神","ruby":"サンクトゥス"}]},{"segments":[{"text":"不老の主神","ruby":"イドゥン"}]},{"segments":[{"text":"封印の天帝","ruby":"シギッルム・レクス"}]},{"segments":[{"text":"錬金の神","ruby":"ヘルメス・トリスメギストス"}]}],"VIT_SEN":[{"segments":[{"text":"仙神","ruby":"エレミタ"}]},{"segments":[{"text":"静寂の主神","ruby":"クィエス"}]},{"segments":[{"text":"霊峰の天帝","ruby":"モンス・レクス"}]},{"segments":[{"text":"無心の神","ruby":"ヌッラ・メンス"}]}],"AGI_INT":[{"segments":[{"text":"幻の神","ruby":"ファンタソス"}]},{"segments":[{"text":"策謀の主神","ruby":"ロキ"}]},{"segments":[{"text":"千変の天帝","ruby":"メタモルフォシス"}]},{"segments":[{"text":"時空を欺く神","ruby":"クロノ・ドルス"}]}],"AGI_SEN":[{"segments":[{"text":"弓神","ruby":"アポロン"}]},{"segments":[{"text":"必中の主神","ruby":"サギッタリウス"}]},{"segments":[{"text":"見えざる天帝","ruby":"インウィシビリス・レクス"}]},{"segments":[{"text":"風切る神","ruby":"アウラ・デア"}]}],"INT_SEN":[{"segments":[{"text":"予言神","ruby":"プロフェテス"}]},{"segments":[{"text":"運命の主神","ruby":"ノルン"}]},{"segments":[{"text":"星辰の天帝","ruby":"アストラ・レクス"}]},{"segments":[{"text":"夢の神","ruby":"モルペウス"}]}],"BALANCED":[{"segments":[{"text":"調和神","ruby":"ハルモニア・デア"}]},{"segments":[{"text":"万能の主神","ruby":"オムニポテンス"}]},{"segments":[{"text":"天秤の天帝","ruby":"リブラ・レクス"}]},{"segments":[{"text":"混沌と秩序の神","ruby":"カオス・コスモス"}]}]}},"9":{"prefix":{"STR":[{"segments":[{"text":"原初の力","ruby":"プリマ・ウィス"},{"text":"を宿す"}]},{"segments":[{"text":"星砕き","ruby":"アストロクラッシュ"},{"text":"の"}]},{"segments":[{"text":"天体級","ruby":"アストラル"},{"text":"なる"}]},{"segments":[{"text":"空間を裂く","ruby":"スパティウム"}]}],"VIT":[{"segments":[{"text":"原初の生命","ruby":"プリマ・ウィータ"},{"text":"を宿す"}]},{"segments":[{"text":"天核","ruby":"ヌクレウス"},{"text":"の"}]},{"segments":[{"text":"万古不易","ruby":"アエテルニタス"},{"text":"なる"}]},{"segments":[{"text":"世界を支える","ruby":"フルクルム"}]}],"AGI":[{"segments":[{"text":"原初の速さ","ruby":"プリマ・ウェロキタス"},{"text":"を宿す"}]},{"segments":[{"text":"星間","ruby":"アンヌス・ルキス"},{"text":"の"}]},{"segments":[{"text":"光を置き去る","ruby":"スペルルクス"}]},{"segments":[{"text":"空間を跳ぶ","ruby":"サルトゥス"}]}],"INT":[{"segments":[{"text":"原初の理","ruby":"プリマ・ラティオ"},{"text":"を宿す"}]},{"segments":[{"text":"星智","ruby":"アストロソフィア"},{"text":"の"}]},{"segments":[{"text":"無数の世界を知る","ruby":"ムルティディメンシオ"}]},{"segments":[{"text":"天球を解く","ruby":"ソルウェンス"}]}],"SEN":[{"segments":[{"text":"原初の勘","ruby":"プリマ・センスス"},{"text":"を宿す"}]},{"segments":[{"text":"星詠","ruby":"アストロロギア"},{"text":"の"}]},{"segments":[{"text":"彼方を感じ取る","ruby":"トランスディメンシオ"}]},{"segments":[{"text":"星々の囁きを聴く","ruby":"アウスクルタンス"}]}]},"core":{"STR":[{"segments":[{"text":"星を砕く者","ruby":"ステラ・フラクトル"}]},{"segments":[{"text":"宇宙の破壊者","ruby":"コスモ・デストルクトル"}]},{"segments":[{"text":"超新星","ruby":"スーパーノヴァ"}]},{"segments":[{"text":"根源の暴威","ruby":"プリモルディアル・フロル"}]}],"VIT":[{"segments":[{"text":"星核の守護者","ruby":"コア・ガーディアン"}]},{"segments":[{"text":"次元の防壁","ruby":"ディメンシオ・ムルス"}]},{"segments":[{"text":"不変の恒星","ruby":"ステラ・フィクサ"}]},{"segments":[{"text":"時空不壊の存在","ruby":"アエテルヌム"}]}],"AGI":[{"segments":[{"text":"光年の旅人","ruby":"ルクス・ウィアトル"}]},{"segments":[{"text":"彗星","ruby":"コメテス"}]},{"segments":[{"text":"次元跳躍者","ruby":"ディメンション・ジャンパー"}]},{"segments":[{"text":"光を超える者","ruby":"タキオン"}]}],"INT":[{"segments":[{"text":"星の叡智","ruby":"ステラ・ソフィア"}]},{"segments":[{"text":"多次元の魔導","ruby":"マギア・ムルティプレクス"}]},{"segments":[{"text":"宇宙の方程式","ruby":"コスミック・エクウァティオ"}]},{"segments":[{"text":"万物の根源","ruby":"アルケー"}]}],"SEN":[{"segments":[{"text":"星の声を聴く者","ruby":"ステラ・アウディトル"}]},{"segments":[{"text":"次元を視る眼","ruby":"ディメンシオ・オクルス"}]},{"segments":[{"text":"宇宙の感覚器","ruby":"コスモ・センソリウム"}]},{"segments":[{"text":"根源の静寂","ruby":"プリモルディアル・シレンティウム"}]}],"STR_VIT":[{"segments":[{"text":"星を背負う巨神","ruby":"アトラス・コスミクス"}]},{"segments":[{"text":"銀河の重戦士","ruby":"ガラクシアス"}]},{"segments":[{"text":"次元を砕く巨体","ruby":"ディメンシオ・ブレイカー"}]},{"segments":[{"text":"不滅の恒星神","ruby":"ソル・インウィクトゥス"}]}],"STR_AGI":[{"segments":[{"text":"流星の剣","ruby":"メテオル"}]},{"segments":[{"text":"銀河を斬る者","ruby":"ギャラクシー・カッター"}]},{"segments":[{"text":"次元断ち","ruby":"ディメンシオ・スラッシュ"}]},{"segments":[{"text":"光速の一閃","ruby":"ルクス・フラッシュ"}]}],"STR_INT":[{"segments":[{"text":"宇宙の戦略家","ruby":"コスモ・ストラテゴス"}]},{"segments":[{"text":"次元の魔剣","ruby":"ディメンシオ・ルーン"}]},{"segments":[{"text":"星を穿つ理","ruby":"ステラ・ロゴス"}]},{"segments":[{"text":"根源の剣理","ruby":"アルケー・エンシス"}]}],"STR_SEN":[{"segments":[{"text":"銀河の獣","ruby":"ギャラクシー・ビースト"}]},{"segments":[{"text":"星喰らいの狼","ruby":"ハティ"}]},{"segments":[{"text":"次元の闘気","ruby":"ディメンシオ・オーラ"}]},{"segments":[{"text":"宇宙を感じる拳","ruby":"コスモ・フィスト"}]}],"VIT_AGI":[{"segments":[{"text":"銀河の旅人","ruby":"ギャラクシー・ワンダラー"}]},{"segments":[{"text":"果てなき彗星","ruby":"エターナル・コメット"}]},{"segments":[{"text":"次元を渡る者","ruby":"ディメンシオ・ウィアトル"}]},{"segments":[{"text":"宇宙の果ての走者","ruby":"ウルティマ・ランナー"}]}],"VIT_INT":[{"segments":[{"text":"星の賢者","ruby":"ステラ・サピエンス"}]},{"segments":[{"text":"宇宙の記憶","ruby":"アカシック・レコード"}]},{"segments":[{"text":"次元の封印","ruby":"ディメンシオ・シギルム"}]},{"segments":[{"text":"根源の錬成","ruby":"アルス・マテリアエ"}]}],"VIT_SEN":[{"segments":[{"text":"星の行者","ruby":"ステラ・エレミタ"}]},{"segments":[{"text":"宇宙と一体の者","ruby":"ウニウェルスム"}]},{"segments":[{"text":"次元の静寂","ruby":"ディメンシオ・シレンティウム"}]},{"segments":[{"text":"銀河の瞑想者","ruby":"ギャラクシー・メディテーター"}]}],"AGI_INT":[{"segments":[{"text":"星の幻術師","ruby":"ステラ・イルシオ"}]},{"segments":[{"text":"次元の奇術師","ruby":"ディメンシオ・マギクス"}]},{"segments":[{"text":"宇宙を欺く者","ruby":"コスモ・トリックスター"}]},{"segments":[{"text":"多元の変幻","ruby":"ムルティ・プロテウス"}]}],"AGI_SEN":[{"segments":[{"text":"流星の射手","ruby":"メテオ・アーチャー"}]},{"segments":[{"text":"銀河を射抜く者","ruby":"ギャラクシー・アロー"}]},{"segments":[{"text":"次元の狙撃手","ruby":"ディメンシオ・スナイパー"}]},{"segments":[{"text":"星光の刃","ruby":"ステラ・ブレード"}]}],"INT_SEN":[{"segments":[{"text":"星辰を読む者","ruby":"ステラ・レクトル"}]},{"segments":[{"text":"宇宙の予言者","ruby":"コスモ・オラクル"}]},{"segments":[{"text":"多元の運命","ruby":"ムルティ・ファトゥム"}]},{"segments":[{"text":"夢と現の境界","ruby":"リミナル"}]}],"BALANCED":[{"segments":[{"text":"星の均衡","ruby":"ステラ・アエクイリブリウム"}]},{"segments":[{"text":"銀河の調停者","ruby":"ギャラクシー・メディアトル"}]},{"segments":[{"text":"多次元の調律者","ruby":"ムルティ・チューナー"}]},{"segments":[{"text":"宇宙の混沌","ruby":"コスミック・カオス"}]}]}},"10":{"prefix":{"STR":[{"segments":[{"text":"全能","ruby":"オムニポテンティア"},{"text":"なる"}]},{"segments":[{"text":"比類なき剛","ruby":"ウニクス"},{"text":"の"}]},{"segments":[{"text":"果てなき力","ruby":"インフィニタス"},{"text":"を宿す"}]},{"segments":[{"text":"終焉を告げる","ruby":"エスカトン"}]}],"VIT":[{"segments":[{"text":"永久","ruby":"インモルタリタス"},{"text":"なる"}]},{"segments":[{"text":"金剛の護り","ruby":"ダイヤモンド・ガード"},{"text":"の"}]},{"segments":[{"text":"尽きぬ命","ruby":"ウィータ・インフィニタ"},{"text":"を宿す"}]},{"segments":[{"text":"滅びを退ける","ruby":"ネガティオ"}]}],"AGI":[{"segments":[{"text":"無窮","ruby":"ウビクイタス"},{"text":"なる"}]},{"segments":[{"text":"光をも凌ぐ","ruby":"スプラ・ルーメン"}]},{"segments":[{"text":"尽きぬ速さ","ruby":"インフィニタ・ウェロキタス"},{"text":"を宿す"}]},{"segments":[{"text":"時を超越する","ruby":"トランスケンデンス"}]}],"INT":[{"segments":[{"text":"無謬","ruby":"オムニスキエンティア"},{"text":"なる"}]},{"segments":[{"text":"至高の英知","ruby":"スプレマ・サピエンティア"},{"text":"の"}]},{"segments":[{"text":"尽きぬ叡智","ruby":"インフィニタ・サピエンティア"},{"text":"を宿す"}]},{"segments":[{"text":"万理を識る","ruby":"パンソフィア"}]}],"SEN":[{"segments":[{"text":"全感","ruby":"オムニセンスス"},{"text":"なる"}]},{"segments":[{"text":"至高の眼","ruby":"スプレマ・ウィシオ"},{"text":"の"}]},{"segments":[{"text":"尽きぬ知覚","ruby":"インフィニタ・ペルケプティオ"},{"text":"を宿す"}]},{"segments":[{"text":"虚無を視る","ruby":"ニヒル・ウィデンス"}]}]},"core":{"STR":[{"segments":[{"text":"唯一の武神","ruby":"ウヌス・マルス"}]},{"segments":[{"text":"絶対破壊者","ruby":"アブソリュート・デストロイヤー"}]},{"segments":[{"text":"万物を砕く絶対者","ruby":"オムニ・フラクトル"}]},{"segments":[{"text":"力の唯一神","ruby":"デウス・フォルティス"}]}],"VIT":[{"segments":[{"text":"不滅の唯一神","ruby":"デウス・イモルタリス"}]},{"segments":[{"text":"絶対の盾","ruby":"アブソリュート・アイギス"}]},{"segments":[{"text":"永遠の存在","ruby":"エッセ・アエテルヌム"}]},{"segments":[{"text":"終わりを拒む者","ruby":"ネガトル・フィニス"}]}],"AGI":[{"segments":[{"text":"遍在する神","ruby":"デウス・ウビクエ"}]},{"segments":[{"text":"絶対の瞬間","ruby":"アブソリュート・モーメント"}]},{"segments":[{"text":"時の外に立つ者","ruby":"エクストラ・テンプス"}]},{"segments":[{"text":"無限速の唯一神","ruby":"デウス・インフィニトゥス"}]}],"INT":[{"segments":[{"text":"全知の唯一神","ruby":"デウス・オムニスキウス"}]},{"segments":[{"text":"絶対の理","ruby":"アブソリュート・ロゴス"}]},{"segments":[{"text":"世界を記す者","ruby":"スクリプトル・ムンディ"}]},{"segments":[{"text":"真理そのもの","ruby":"ウェリタス"}]}],"SEN":[{"segments":[{"text":"全てを感じる神","ruby":"デウス・センティエンス"}]},{"segments":[{"text":"絶対の静寂","ruby":"アブソリュート・サイレンス"}]},{"segments":[{"text":"万象の眼","ruby":"オクルス・オムニウム"}]},{"segments":[{"text":"無の極致","ruby":"アブソリュート・ゼロ"}]}],"STR_VIT":[{"segments":[{"text":"不滅の闘神帝","ruby":"インウィクトゥス・レクス"}]},{"segments":[{"text":"絶対の重戦士","ruby":"アブソリュート・ウォリアー"}]},{"segments":[{"text":"世界を支える絶対者","ruby":"アクシス・ムンディ"}]},{"segments":[{"text":"不壊の唯一神","ruby":"デウス・アダマス"}]}],"STR_AGI":[{"segments":[{"text":"絶対の剣","ruby":"アブソリュート・ブレード"}]},{"segments":[{"text":"唯一の剣神","ruby":"ウヌス・グラディウス"}]},{"segments":[{"text":"時を斬る者","ruby":"クロノ・スレイヤー"}]},{"segments":[{"text":"光より速き一閃","ruby":"ウルトラ・ルクス"}]}],"STR_INT":[{"segments":[{"text":"絶対の軍神","ruby":"アブソリュート・ストラテゴス"}]},{"segments":[{"text":"唯一の魔剣神","ruby":"ウヌス・ルーン"}]},{"segments":[{"text":"世界を律する剣","ruby":"レクス・ムンディ"}]},{"segments":[{"text":"剣理の唯一神","ruby":"デウス・エンシス"}]}],"STR_SEN":[{"segments":[{"text":"絶対の拳","ruby":"アブソリュート・フィスト"}]},{"segments":[{"text":"唯一の獣神","ruby":"ウヌス・ベスティア"}]},{"segments":[{"text":"万物の闘気","ruby":"オムニ・オーラ"}]},{"segments":[{"text":"野生の唯一神","ruby":"デウス・フェラ"}]}],"VIT_AGI":[{"segments":[{"text":"果てなき唯一神","ruby":"デウス・ウィアトル"}]},{"segments":[{"text":"絶対の旅人","ruby":"アブソリュート・ワンダラー"}]},{"segments":[{"text":"永劫を駆ける者","ruby":"アエウム・クルソル"}]},{"segments":[{"text":"全ての道の終点","ruby":"オメガ"}]}],"VIT_INT":[{"segments":[{"text":"聖なる唯一神","ruby":"デウス・サンクトゥス"}]},{"segments":[{"text":"絶対の賢者","ruby":"アブソリュート・セージ"}]},{"segments":[{"text":"不老不死の真理","ruby":"エリクシル・ウェリタス"}]},{"segments":[{"text":"万物の錬成者","ruby":"オプス・オムニウム"}]}],"VIT_SEN":[{"segments":[{"text":"静寂の唯一神","ruby":"デウス・シレンティウム"}]},{"segments":[{"text":"絶対の悟り","ruby":"アブソリュート・サトリ"}]},{"segments":[{"text":"天地と一つになりし者","ruby":"ウヌス・ムンドゥス"}]},{"segments":[{"text":"無我の極致","ruby":"ヌッルス・エゴ"}]}],"AGI_INT":[{"segments":[{"text":"幻の唯一神","ruby":"デウス・ファンタスマ"}]},{"segments":[{"text":"絶対の奇術","ruby":"アブソリュート・トリック"}]},{"segments":[{"text":"世界を欺く者","ruby":"デケプトル・ムンディ"}]},{"segments":[{"text":"無限の変幻","ruby":"プロテウス・アエテルヌス"}]}],"AGI_SEN":[{"segments":[{"text":"必中の唯一神","ruby":"デウス・サギッタ"}]},{"segments":[{"text":"絶対の狙撃","ruby":"アブソリュート・ショット"}]},{"segments":[{"text":"見えざる絶対者","ruby":"インウィシビリス・アブソルトゥス"}]},{"segments":[{"text":"光の矢","ruby":"サギッタ・ルキス"}]}],"INT_SEN":[{"segments":[{"text":"運命の唯一神","ruby":"デウス・ファトゥム"}]},{"segments":[{"text":"絶対の予言","ruby":"アブソリュート・オラクル"}]},{"segments":[{"text":"全ての未来を視る者","ruby":"オムニ・フトゥルム"}]},{"segments":[{"text":"夢そのもの","ruby":"ソムニウム・アブソルトゥム"}]}],"BALANCED":[{"segments":[{"text":"完全なる均衡の神","ruby":"デウス・アエクイリブリウム"}]},{"segments":[{"text":"万能の唯一神","ruby":"デウス・オムニア"}]},{"segments":[{"text":"世界そのもの","ruby":"ムンドゥス"}]},{"segments":[{"text":"混沌と秩序の創造主","ruby":"クレアトル・カオス・コスモス"}]}]}}}};
+const SECRETS = {"secrets":[{"id":"SECRET_MILLENNIUM_GOD","condition":"Lv1000に到達する","minLevel":1000,"title":{"segments":[{"text":"千年の刻を制せし原初の天帝","ruby":"ミレニアム・デウス"}]}},{"id":"SECRET_PERFECT_BALANCE","condition":"Lv100以上の節目（Lv100, 200, 300…）で、5つのステータスがすべて同じ値","minLevel":100,"title":{"segments":[{"text":"完全なる均衡","ruby":"パーフェクト・バランス"}]}},{"id":"SECRET_PURE_ONE","condition":"Lv100以上で、1つのステータスだけを上げ、残り4つが初期値のまま","minLevel":100,"title":{"segments":[{"text":"一点突破の極致","ruby":"ワン・アンド・オンリー"}]}},{"id":"SECRET_GLASS_CANNON","condition":"Lv300以上で、STRとAGIが振ったポイント全体の80%以上、VITが初期値のまま","minLevel":300,"title":{"segments":[{"text":"死線に舞う硝子の覇王","ruby":"グラス・オーバーロード"}]}},{"id":"SECRET_PACIFIST","condition":"Lv300以上で、STRが初期値のまま、VITとSENが振ったポイント全体の80%以上","minLevel":300,"title":{"segments":[{"text":"争いを超越せし聖者","ruby":"アブソリュート・セイント"}]}}]};
+return { generate: (input) => generateTitle(input, PARTS, SECRETS), titleLevelOf, tierOf };
+})();
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.8.0', step: 16, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.9.0', step: 16, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -315,7 +493,18 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     const v = saved && saved.status ? Math.floor(Number(saved.status[st.key])) : 0;
     status[st.key] = Number.isFinite(v) && v > 0 ? v : 0;
   }
-  const saveAll = () => store.save({ v: 1, logs, status });
+  // 二つ名のために、確定したときのレベルと振った数を残す（直近5レベルの伸びを出すため）
+  const statLog = [];
+  if (saved && Array.isArray(saved.statLog)) {
+    for (const e of saved.statLog) {
+      if (!e || !Number.isInteger(e.lv) || e.lv < 1 || e.lv > 1000 || !e.add) continue;
+      const add = {};
+      let sum = 0;
+      for (const st of STATS) { const n = Math.floor(Number(e.add[st.key])); add[st.key] = Number.isFinite(n) && n > 0 ? n : 0; sum += add[st.key]; }
+      if (sum > 0) statLog.push({ lv: e.lv, add, at: Number.isFinite(e.at) ? e.at : 0 });
+    }
+  }
+  const saveAll = () => store.save({ v: 1, logs, status, statLog });
 
   // ---- レベルの上がり方 ----
   // 次のレベルまでに必要なXP。毎日クエストをクリアする人が、初日にLv2、Lv40に約4か月半、Lv100に約1年で届く
@@ -347,12 +536,21 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   let formReady = false;  // 記録フォームのしくみが用意できたら true
   let streakBefore = 0;
   let lastLv = null;
+  // お知らせは1つずつ順番に出す
+  const toastQueue = [];
   function showToast(text) {
+    toastQueue.push(text);
+    if (toastQueue.length === 1) nextToast();
+  }
+  function nextToast() {
     const t = $('toast');
-    t.textContent = text;
+    if (!toastQueue.length) return;
+    t.textContent = toastQueue[0];
     t.classList.add('show');
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => t.classList.remove('show'), 3500);
+    setTimeout(() => {
+      t.classList.remove('show');
+      setTimeout(() => { toastQueue.shift(); nextToast(); }, 400);
+    }, 3500);
   }
   function render() {
     const c = calc();
@@ -377,6 +575,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     drawStats();
     if (lastLv !== null && st.lv > lastLv) showToast('レベルアップ！ Lv' + st.lv + 'になりました　+' + (st.lv - lastLv) * POINTS_PER_LV + 'ポイント');
     lastLv = st.lv;
+    drawTitle();
   }
 
   // ---- ステータスの割り振り ----
@@ -400,12 +599,56 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       if (sum === 0) return { ok: false, reason: 'empty' };
       if (sum > statsApi.available(lv)) return { ok: false, reason: 'over' };
       const before = { ...status };
-      for (const st of STATS) status[st.key] += add[st.key] || 0;
-      if (!saveAll()) { Object.assign(status, before); return { ok: false, reason: 'save' }; }
+      const entry = { lv, add: {}, at: Date.now() };
+      for (const st of STATS) { entry.add[st.key] = add[st.key] || 0; status[st.key] += entry.add[st.key]; }
+      statLog.push(entry);
+      if (!saveAll()) { Object.assign(status, before); statLog.pop(); return { ok: false, reason: 'save' }; }
       return { ok: true, status: { ...status } };
     }
   };
   const pendingSum = () => STATS.reduce((a, st) => a + pending[st.key], 0);
+
+  // ---- 二つ名 ----
+  // 5レベルごとに、ステータスの振り方（Core）と直近5レベルの伸び（Prefix）から決まる。くわしくは titles フォルダ
+  function titleInput(lv, extra) {
+    const stats = {}, recentGrowth = {};
+    for (const st of STATS) {
+      const plus = extra ? extra[st.key] || 0 : 0;
+      stats[st.key] = STAT_BASE + status[st.key] + plus;
+      recentGrowth[st.key] = plus;
+    }
+    for (const e of statLog) if (e.lv > lv - 5) for (const st of STATS) recentGrowth[st.key] += e.add[st.key];
+    return { level: lv, stats, recentGrowth };
+  }
+  const titleOf = (lv, extra) => TITLES.generate(titleInput(lv, extra));
+  let lastTitle = null;
+  function drawTitle() {
+    const t = titleOf(curLv);
+    const box = $('title-now');
+    if (!t) {
+      box.className = 'title none';
+      $('title-txt').textContent = '二つ名はLv5でもらえます';
+      $('title-ruby').textContent = '';
+    } else {
+      box.className = 'title' + (t.isSecret ? ' secret' : '');
+      $('title-txt').textContent = t.fullText;
+      $('title-ruby').textContent = t.segments.filter(s => s.ruby).map(s => s.ruby).join('・');
+    }
+    const now = t ? t.fullText : '';
+    if (lastTitle !== null && now && now !== lastTitle) showToast((t.isSecret ? '隠し称号を手に入れた！' : '新しい二つ名') + '「' + now + '」');
+    lastTitle = now;
+  }
+  function drawTitlePreview() {
+    const el = $('title-prev');
+    if (!pendingSum()) { el.hidden = true; return; }
+    const t = titleOf(curLv, pending);
+    el.hidden = false;
+    el.textContent = '';
+    if (!t) { el.textContent = '二つ名はLv5でもらえます'; return; }
+    el.append('確定すると：' + t.fullText);
+    const r = t.segments.filter(s => s.ruby).map(s => s.ruby).join('・');
+    if (r) { const sm = document.createElement('small'); sm.textContent = r; el.appendChild(sm); }
+  }
   function drawStats() {
     const left = statsApi.available(curLv) - pendingSum();
     $('pt-left').textContent = left;
@@ -434,6 +677,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     }
     $('st-ok').disabled = pendingSum() === 0;
     $('st-reset').disabled = pendingSum() === 0;
+    drawTitlePreview();
   }
   function clearPending() { for (const st of STATS) pending[st.key] = 0; }
   $('st-reset').addEventListener('click', () => { clearPending(); drawStats(); });
@@ -443,6 +687,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     else $('st-msg').textContent = r.reason === 'save' ? TEXT.saveFail : 'ポイントが足りません。もう一度振り直してください。';
     if (!r.ok) clearPending();
     drawStats();
+    drawTitle();
   });
 
   // ---- 種目ボタン ----
