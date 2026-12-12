@@ -85,7 +85,6 @@ footer{padding:28px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-i
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 .reps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
 [hidden]{display:none!important}
-[hidden]{display:none!important}
 label{display:block;font-size:14px;font-weight:600;color:var(--sub)}
 input{width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px}
 input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
@@ -93,6 +92,36 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
 .go{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:inherit;font-size:18px;font-weight:800}
 .go:active{transform:scale(.98)}
 .err{color:#d23b2b;font-size:14px;font-weight:600;margin:8px 0 0;min-height:1em}
+/* クエストと前回の記録（横スライド） */
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;overscroll-behavior-x:contain}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start}
+.dots{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 0;font-size:12px;color:var(--sub)}
+.dots button{width:28px;height:28px;padding:0;border:0;background:none;display:grid;place-items:center}
+.dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--line)}
+.dots button[aria-current=true]::before{background:var(--accent);width:20px}
+.pv{padding:9px 0;border-bottom:1px solid var(--line)}
+.pv:last-child{border-bottom:0}
+.pv .row{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}
+.pv .row span:last-child{font-weight:600;color:var(--sub);font-size:13px;white-space:nowrap}
+.pv .v{font-size:15px}
+.pv.none .v{color:var(--sub);font-size:14px}
+/* カレンダー */
+.calhead{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.calhead b{font-size:17px}
+.calhead button{min-width:44px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:20px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .wd{font-size:12px;color:var(--sub);font-weight:700;padding:2px 0}
+.cal button{min-height:48px;padding:2px 0;border:2px solid transparent;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cal button small{font-size:10px;color:var(--sub);font-weight:700}
+.cal button.has{background:light-dark(#fff1e6,#3a2412)}
+.cal button.has small{color:var(--accent)}
+.cal button.win::after{content:"";width:6px;height:6px;border-radius:3px;background:#1a8f4c;margin-top:1px}
+.cal button.today{border-color:var(--band)}
+.cal button[aria-pressed=true]{border-color:var(--accent)}
+.cal button:disabled{opacity:.35}
+.calday h3{font-size:16px;margin:14px 0 2px;display:flex;justify-content:space-between;gap:8px}
+.calday h3 small{color:var(--sub);font-size:13px}
 /* 今日の記録 */
 ul.logs{list-style:none;margin:0;padding:0}
 ul.logs li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -119,13 +148,20 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     </div>
   </header>
 
-  <section class="box" aria-labelledby="h-quest">
-    <div class="quest">
+  <section class="box" aria-label="今日のクエストと前回の記録">
+    <div class="slides" id="slides">
+    <div class="quest slide" aria-labelledby="h-quest">
       <h2 id="h-quest">今日のクエスト <small id="q-lv"></small></h2>
       <p class="qtime" id="q-time"><span>今日の残り時間</span><b id="q-left">--:--:--</b></p>
       <div id="quests"></div>
       <p class="qmsg" id="q-msg"></p>
     </div>
+    <div class="quest slide" aria-labelledby="h-prev">
+      <h2 id="h-prev">前回の記録 <small>今日の目安に</small></h2>
+      <div id="prev"></div>
+    </div>
+    </div>
+    <div class="dots" id="dots"><button type="button" aria-label="今日のクエストを見る" aria-current="true"></button><span>横にスライドで前回の記録</span><button type="button" aria-label="前回の記録を見る" aria-current="false"></button></div>
   </section>
 
   <section class="box" aria-labelledby="h-rec">
@@ -152,6 +188,14 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     <p class="hint" id="save-hint"></p>
   </section>
 
+  <section class="box" aria-labelledby="h-cal">
+    <h2 id="h-cal">これまでの記録</h2>
+    <div class="calhead"><button type="button" id="cal-prev" aria-label="前の月">‹</button><b id="cal-title"></b><button type="button" id="cal-next" aria-label="次の月">›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="calday" id="cal-day"></div>
+    <p class="hint">記録した日は色がつき、その日の経験値が出ます。緑の点はクエストを達成した日です。日付を押すと、その日の記録が見られます。</p>
+  </section>
+
   <footer>
     <p class="check" id="mode">確認中…</p>
     <p>身長・体重・目標の設定、種目の追加、データの書き出しはこの欄に入ります（ステップ8〜10）。いまは身長178cm・体重100kgで仮に入れています。</p>
@@ -162,7 +206,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.5.1', step: 5, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.6.0', step: 5, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -248,6 +292,8 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     $('todaybar').style.width = tp + '%';
     $('todaybar').parentNode.setAttribute('aria-valuenow', String(tp));
     drawQuests(c.today.questLv, c.today.logs);
+    drawPrev();
+    drawCal(c.days);
     if (lastLv !== null && st.lv > lastLv) showToast('レベルアップ！ Lv' + st.lv + 'になりました');
     lastLv = st.lv;
   }
@@ -315,10 +361,12 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     el.appendChild(x);
   }
   function drawLogs() {
-    const ul = $('logs');
-    ul.textContent = '';
     const list = todayLogs();
     $('empty').hidden = list.length > 0;
+    fillLogList($('logs'), list);
+  }
+  function fillLogList(ul, list) {
+    ul.textContent = '';
     for (const log of list.slice().reverse()) {
       const li = document.createElement('li');
       const left = document.createElement('div');
@@ -332,6 +380,96 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     }
   }
   drawLogs();
+
+  // ---- 前回の記録（今日のクエストの横）----
+  // 種目ごとに、今日より前で一番新しく記録した日の内容を出す。その日に2回以上あれば全部並べる
+  const WD = ['日', '月', '火', '水', '木', '金', '土'];
+  const shortDate = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; };
+  function drawPrev() {
+    const box = $('prev');
+    box.textContent = '';
+    const todayK = dayKey(Date.now());
+    for (const ex of exercises) {
+      const past = logs.filter(l => l.exerciseId === ex.id && dayKey(l.at) !== todayK && l.at < Date.now()).sort((a, b) => b.at - a.at);
+      const div = document.createElement('div');
+      const row = document.createElement('div'); row.className = 'row';
+      const n = document.createElement('span'); n.textContent = ex.name;
+      const dt = document.createElement('span');
+      const v = document.createElement('div'); v.className = 'v';
+      if (past.length) {
+        const k = dayKey(past[0].at);
+        const same = past.filter(l => dayKey(l.at) === k).reverse();
+        dt.textContent = shortDate(past[0].at);
+        v.textContent = same.map(detail).join(' ／ ');
+        div.className = 'pv';
+      } else {
+        v.textContent = 'まだ記録がありません';
+        div.className = 'pv none';
+      }
+      row.append(n, dt);
+      div.append(row, v);
+      box.appendChild(div);
+    }
+  }
+  // スライドの位置に合わせて点を切り替える。点を押してもスライドできる
+  const slides = () => $('slides');
+  const dotBtns = () => [...$('dots').querySelectorAll('button')];
+  function syncDots() {
+    const el = slides();
+    const i = el.clientWidth ? Math.round(el.scrollLeft / el.clientWidth) : 0;
+    dotBtns().forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+  }
+
+  // ---- これまでの記録（カレンダー）----
+  let calMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+  let calPicked = null; // 選んでいる日（dayKey）。最初は今日
+  let lastDays = new Map();
+  function drawCal(days) {
+    if (days) lastDays = days;
+    const now = new Date();
+    const todayK = dayKey(now);
+    if (!calPicked) calPicked = todayK;
+    const y = calMonth.getFullYear(), m = calMonth.getMonth();
+    $('cal-title').textContent = y + '年' + (m + 1) + '月';
+    $('cal-next').disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
+    const box = $('cal');
+    box.textContent = '';
+    for (const w of WD) { const h = document.createElement('div'); h.className = 'wd'; h.textContent = w; box.appendChild(h); }
+    const first = new Date(y, m, 1).getDay();
+    for (let i = 0; i < first; i++) box.appendChild(document.createElement('div'));
+    const last = new Date(y, m + 1, 0).getDate();
+    for (let d = 1; d <= last; d++) {
+      const date = new Date(y, m, d);
+      const k = dayKey(date);
+      const info = lastDays.get(k);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = (info ? 'has' : '') + (info && info.cleared ? ' win' : '') + (k === todayK ? ' today' : '');
+      b.setAttribute('aria-pressed', String(k === calPicked));
+      b.setAttribute('aria-label', (m + 1) + '月' + d + '日' + (info ? '、' + info.xp + 'XP' + (info.cleared ? '、クエスト達成' : '') : ''));
+      b.append(String(d));
+      if (info) { const sm = document.createElement('small'); sm.textContent = info.xp; b.appendChild(sm); }
+      if (date > now) b.disabled = true;
+      b.addEventListener('click', () => { calPicked = k; drawCal(); });
+      box.appendChild(b);
+    }
+    drawCalDay();
+  }
+  function drawCalDay() {
+    const box = $('cal-day');
+    box.textContent = '';
+    const info = lastDays.get(calPicked);
+    const [y, m, d] = calPicked.split('-').map(Number);
+    const h = document.createElement('h3');
+    const t = document.createElement('span'); t.textContent = shortDate(new Date(y, m - 1, d).getTime()) + 'の記録';
+    const sm = document.createElement('small'); sm.textContent = info ? info.xp + 'XP' + (info.cleared ? '・クエスト達成' : '') : '';
+    h.append(t, sm);
+    box.appendChild(h);
+    if (!info) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'この日の記録はありません。'; box.appendChild(p); return; }
+    const ul = document.createElement('ul'); ul.className = 'logs';
+    fillLogList(ul, info.logs);
+    box.appendChild(ul);
+  }
 
   // ---- 今日のクエスト ----
   // レベル1は「1km・各10回」から始まり、Lv250で「10km・各100回」に届く。できなかった日も罰はない
@@ -381,15 +519,17 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     }
     const todayK = dayKey(Date.now());
     let total = 0, today = null;
+    const days = new Map(); // 日ごとの { xp, cleared, logs }。カレンダーで使う
     for (const [k, dayLogs] of byDay) {
       const lv = levelFromXp(total).lv;
       let xp = DAY_FIRST_XP + dayLogs.reduce((a, l) => a + logXp(l), 0);
       if (questProgress(lv, dayLogs).every(p => p.done)) xp += QUEST_REWARD_XP;
       total += xp;
+      days.set(k, { xp, cleared: xp >= QUEST_REWARD_XP && questProgress(lv, dayLogs).every(p => p.done), logs: dayLogs });
       if (k === todayK) today = { xp, questLv: lv, logs: dayLogs };
     }
     if (!today) today = { xp: 0, questLv: levelFromXp(total).lv, logs: [] };
-    return { total, today };
+    return { total, today, days };
   }
   function drawQuests(lv, dayLogs) {
     $('q-lv').textContent = 'Lv' + lv + 'の目標';
@@ -422,6 +562,10 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
         ? 'あと' + (QUESTS.length - cleared) + 'つ。できる分だけで大丈夫です。'
         : 'レベルが上がると少しずつ増えて、いつか10km・各100回に届きます。';
   }
+  slides().addEventListener('scroll', syncDots, { passive: true });
+  dotBtns().forEach((b, i) => b.addEventListener('click', () => slides().scrollTo({ left: i * slides().clientWidth, behavior: 'smooth' })));
+  $('cal-prev').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); drawCal(); });
+  $('cal-next').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); drawCal(); });
   render();
 
   // ---- 残り時間のカウントダウン（その日の23:59:59まで）----
