@@ -93,10 +93,11 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
 .go:active{transform:scale(.98)}
 .err{color:#d23b2b;font-size:14px;font-weight:600;margin:8px 0 0;min-height:1em}
 /* クエストと前回の記録（横スライド） */
-.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;overscroll-behavior-x:contain}
+.slides{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;overscroll-behavior-x:contain;transition:height .25s}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start}
-.dots{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 0;font-size:12px;color:var(--sub)}
+.dots{display:flex;justify-content:center;align-items:center;gap:2px;margin:6px 0 0}
+.swipe{text-align:center;font-size:12px;color:var(--sub);margin:0}
 .dots button{width:28px;height:28px;padding:0;border:0;background:none;display:grid;place-items:center}
 .dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--line)}
 .dots button[aria-current=true]::before{background:var(--accent);width:20px}
@@ -120,7 +121,11 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
 .cal button.today{border-color:var(--band)}
 .cal button[aria-pressed=true]{border-color:var(--accent)}
 .cal button:disabled{opacity:.35}
-.calday h3{font-size:16px;margin:14px 0 2px;display:flex;justify-content:space-between;gap:8px}
+.calday h3{font-size:19px;margin:4px 0 2px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.back{min-height:44px;padding:0 14px;margin:0 0 6px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.daysum{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.daysum span{padding:3px 10px;border-radius:12px;background:light-dark(#fff1e6,#3a2412);font-size:13px;font-weight:700}
+.daysum span.win{background:light-dark(#e3f5ea,#123a24);color:#1a8f4c}
 .calday h3 small{color:var(--sub);font-size:13px}
 /* 今日の記録 */
 ul.logs{list-style:none;margin:0;padding:0}
@@ -160,8 +165,18 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       <h2 id="h-prev">前回の記録 <small>今日の目安に</small></h2>
       <div id="prev"></div>
     </div>
+    <div class="quest slide" aria-labelledby="h-cal">
+      <div id="cal-month">
+        <h2 id="h-cal">これまでの記録</h2>
+        <div class="calhead"><button type="button" id="cal-prev" aria-label="前の月">＜</button><b id="cal-title"></b><button type="button" id="cal-next" aria-label="次の月">＞</button></div>
+        <div class="cal" id="cal"></div>
+        <p class="hint">記録した日は色がつき、その日の経験値が出ます。緑の点はクエストを達成した日です。日付を押すと、その日の記録が見られます。</p>
+      </div>
+      <div class="calday" id="cal-day" hidden></div>
     </div>
-    <div class="dots" id="dots"><button type="button" aria-label="今日のクエストを見る" aria-current="true"></button><span>横にスライドで前回の記録</span><button type="button" aria-label="前回の記録を見る" aria-current="false"></button></div>
+    </div>
+    <div class="dots" id="dots"><button type="button" aria-label="今日のクエストを見る" aria-current="true"></button><button type="button" aria-label="前回の記録を見る" aria-current="false"></button><button type="button" aria-label="これまでの記録を見る" aria-current="false"></button></div>
+    <p class="swipe" id="swipe">左にスライド：前回の記録 → これまでの記録</p>
   </section>
 
   <section class="box" aria-labelledby="h-rec">
@@ -188,14 +203,6 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     <p class="hint" id="save-hint"></p>
   </section>
 
-  <section class="box" aria-labelledby="h-cal">
-    <h2 id="h-cal">これまでの記録</h2>
-    <div class="calhead"><button type="button" id="cal-prev" aria-label="前の月">‹</button><b id="cal-title"></b><button type="button" id="cal-next" aria-label="次の月">›</button></div>
-    <div class="cal" id="cal"></div>
-    <div class="calday" id="cal-day"></div>
-    <p class="hint">記録した日は色がつき、その日の経験値が出ます。緑の点はクエストを達成した日です。日付を押すと、その日の記録が見られます。</p>
-  </section>
-
   <footer>
     <p class="check" id="mode">確認中…</p>
     <p>身長・体重・目標の設定、種目の追加、データの書き出しはこの欄に入ります（ステップ8〜10）。いまは身長178cm・体重100kgで仮に入れています。</p>
@@ -206,7 +213,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.6.0', step: 5, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.6.1', step: 5, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -418,6 +425,14 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     const el = slides();
     const i = el.clientWidth ? Math.round(el.scrollLeft / el.clientWidth) : 0;
     dotBtns().forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+    fitSlides(i);
+  }
+  // 見ているスライドの高さに合わせる（短い「今日のクエスト」の下に空きができないように）
+  function fitSlides(i) {
+    const el = slides();
+    if (i === undefined) i = el.clientWidth ? Math.round(el.scrollLeft / el.clientWidth) : 0;
+    const h = el.children[i] && el.children[i].offsetHeight;
+    if (h) el.style.height = h + 'px';
   }
 
   // ---- これまでの記録（カレンダー）----
@@ -450,24 +465,37 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       b.append(String(d));
       if (info) { const sm = document.createElement('small'); sm.textContent = info.xp; b.appendChild(sm); }
       if (date > now) b.disabled = true;
-      b.addEventListener('click', () => { calPicked = k; drawCal(); });
+      b.addEventListener('click', () => { calPicked = k; openDay(); });
       box.appendChild(b);
     }
-    drawCalDay();
+    if (dayOpen) drawCalDay();
+    fitSlides();
   }
+  // 日付を押すと、カレンダーがその日の記録に切り替わる。「カレンダーに戻る」で戻る
+  let dayOpen = false;
+  function openDay() { dayOpen = true; $('cal-month').hidden = true; $('cal-day').hidden = false; drawCal(); }
+  function closeDay() { dayOpen = false; $('cal-month').hidden = false; $('cal-day').hidden = true; drawCal(); }
   function drawCalDay() {
     const box = $('cal-day');
     box.textContent = '';
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'back'; back.textContent = '＜ カレンダーに戻る';
+    back.addEventListener('click', closeDay);
+    box.appendChild(back);
     const info = lastDays.get(calPicked);
     const [y, m, d] = calPicked.split('-').map(Number);
     const h = document.createElement('h3');
-    const t = document.createElement('span'); t.textContent = shortDate(new Date(y, m - 1, d).getTime()) + 'の記録';
-    const sm = document.createElement('small'); sm.textContent = info ? info.xp + 'XP' + (info.cleared ? '・クエスト達成' : '') : '';
-    h.append(t, sm);
+    h.textContent = shortDate(new Date(y, m - 1, d).getTime()) + 'の記録';
     box.appendChild(h);
     if (!info) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'この日の記録はありません。'; box.appendChild(p); return; }
+    const sum = document.createElement('div'); sum.className = 'daysum';
+    const xs = document.createElement('span'); xs.textContent = 'この日 ' + info.xp + 'XP';
+    const cs = document.createElement('span'); cs.textContent = info.logs.length + '件';
+    sum.append(xs, cs);
+    if (info.cleared) { const w = document.createElement('span'); w.className = 'win'; w.textContent = 'クエスト達成'; sum.appendChild(w); }
+    box.appendChild(sum);
     const ul = document.createElement('ul'); ul.className = 'logs';
-    fillLogList(ul, info.logs);
+    fillLogList(ul, info.logs.slice().reverse()); // カレンダーでは、その日の最初の記録から順に並べる
     box.appendChild(ul);
   }
 
@@ -563,6 +591,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
         : 'レベルが上がると少しずつ増えて、いつか10km・各100回に届きます。';
   }
   slides().addEventListener('scroll', syncDots, { passive: true });
+  window.addEventListener('resize', () => fitSlides());
   dotBtns().forEach((b, i) => b.addEventListener('click', () => slides().scrollTo({ left: i * slides().clientWidth, behavior: 'smooth' })));
   $('cal-prev').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); drawCal(); });
   $('cal-next').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); drawCal(); });
