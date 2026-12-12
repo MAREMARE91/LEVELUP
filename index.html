@@ -97,18 +97,22 @@ ul.logs li{display:flex;justify-content:space-between;align-items:center;gap:12p
 ul.logs .n{font-weight:700}
 ul.logs .d{font-size:14px;color:var(--sub)}
 ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.bar i{transition:none}.go:active{transform:none}}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);z-index:9;padding:12px 20px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .35s;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.d .xp{color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}.go:active{transform:none}.toast{transition:none}}
 </style>
 </head>
 <body>
 <main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <header class="status" aria-label="ステータス">
     <p class="app">レベリング</p>
     <p class="lv"><b id="lv">Lv1</b><span id="next">あと291XP</span></p>
     <div class="bar" role="progressbar" aria-label="次のレベルまで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lvbar"></i></div>
     <div class="meta"><span id="total">合計 0XP</span><span>次のレベルまで</span></div>
     <div class="today">
-      <div class="meta"><span>今日の目標</span><span id="todayTxt">0／100XP</span></div>
+      <div class="meta"><span>今日の目標（仮）</span><span id="todayTxt">0／100XP</span></div>
       <div class="bar" role="progressbar" aria-label="今日の目標まで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="todaybar"></i></div>
     </div>
   </header>
@@ -156,7 +160,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.4.0', step: 3, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.5.0', step: 5, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -207,7 +211,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   // Lv1〜9は軽め、そこから先は最後まで少しずつ重くなる。Lv1000はボディメイク・競技者向けの長い目標
   const MAX_LV = 1000;
   const needXp = lv => Math.max(20, Math.round(1165 * Math.pow(lv, 0.15) * Math.min(1, (lv + 2) / 12)));
-  // 合計XPからレベルと、次のレベルまでの残りを出す（ステップ5で使う）
+  // 合計XPからレベルと、次のレベルまでの残りを出す
   function levelFromXp(total) {
     let lv = 1, used = 0;
     while (lv < MAX_LV && total >= used + needXp(lv)) { used += needXp(lv); lv++; }
@@ -216,18 +220,35 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     return { lv, need, left: need ? need - into : 0, pct: need ? Math.floor(into / need * 100) : 100 };
   }
 
-  // ---- 表示（ステップ5で本物の計算に差し替える）----
   const $ = id => document.getElementById(id);
-  function render(state) {
-    $('lv').textContent = 'Lv' + state.lv;
-    $('next').textContent = 'あと' + state.need + 'XP';
-    $('total').textContent = '合計 ' + state.total + 'XP';
-    $('todayTxt').textContent = state.today + '／' + state.goal + 'XP';
-    $('lvbar').style.width = state.lvPct + '%';
-    $('todaybar').style.width = state.todayPct + '%';
+  // 表示は render() でまとめて書きかえる。数字は毎回、保存した記録から計算し直す（下の calc()）
+  const DAY_FIRST_XP = 30;   // その日の最初の記録で +30
+  const DAILY_GOAL_XP = 100; // 今日の目標（仮）。ステップ12で身長・体重・目標から出す
+  const logXp = log => Math.max(0, Math.round((log.mets || 0) * (log.minutes || 0)));
+  let lastLv = null;
+  function showToast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => t.classList.remove('show'), 3500);
   }
-  const lvNow = levelFromXp(0);
-  render({ lv: lvNow.lv, need: lvNow.left, total: 0, today: 0, goal: 100, lvPct: lvNow.pct, todayPct: 0 });
+  function render() {
+    const c = calc();
+    const st = levelFromXp(c.total);
+    $('lv').textContent = 'Lv' + st.lv;
+    $('next').textContent = st.need ? 'あと' + st.left + 'XP' : '最大レベル';
+    $('total').textContent = '合計 ' + c.total.toLocaleString('ja-JP') + 'XP';
+    $('todayTxt').textContent = c.today.xp + '／' + DAILY_GOAL_XP + 'XP';
+    $('lvbar').style.width = st.pct + '%';
+    $('lvbar').parentNode.setAttribute('aria-valuenow', String(st.pct));
+    const tp = Math.min(100, Math.floor(c.today.xp / DAILY_GOAL_XP * 100));
+    $('todaybar').style.width = tp + '%';
+    $('todaybar').parentNode.setAttribute('aria-valuenow', String(tp));
+    drawQuests(c.today.questLv, c.today.logs);
+    if (lastLv !== null && st.lv > lastLv) showToast('レベルアップ！ Lv' + st.lv + 'になりました');
+    lastLv = st.lv;
+  }
 
   // ---- 種目ボタン ----
   function drawChips() {
@@ -265,6 +286,10 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     parts.push(log.minutesGiven ? log.minutes + '分' : '約' + log.minutes + '分');
     return parts.join('　');
   }
+  function addXpTag(el, log) {
+    const x = document.createElement('span'); x.className = 'xp'; x.textContent = '　+' + logXp(log) + 'XP';
+    el.appendChild(x);
+  }
   function drawLogs() {
     const ul = $('logs');
     ul.textContent = '';
@@ -274,7 +299,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       const li = document.createElement('li');
       const left = document.createElement('div');
       const n = document.createElement('div'); n.className = 'n'; n.textContent = log.name;
-      const d = document.createElement('div'); d.className = 'd'; d.textContent = detail(log);
+      const d = document.createElement('div'); d.className = 'd'; d.textContent = detail(log); addXpTag(d, log);
       left.append(n, d);
       const t = document.createElement('span'); t.className = 't';
       t.textContent = new Date(log.at).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
@@ -287,7 +312,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   // ---- 今日のクエスト ----
   // レベル1は「1km・各10回」から始まり、Lv250で「10km・各100回」に届く。できなかった日も罰はない
   const QUEST_FULL_LV = 250;
-  const QUEST_REWARD_XP = 300; // 4つそろうと確定でもらえる（ステップ4・5で合計XPに入れる）
+  const QUEST_REWARD_XP = 300; // 4つそろうと確定でもらえる
   let shownDay = dayKey(Date.now());
   function questTargets(lv) {
     const r = Math.min(1, (lv - 1) / (QUEST_FULL_LV - 1));
@@ -311,17 +336,42 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     }
     return log.reps * Math.max(log.sets, 1);
   }
-  function drawQuests(lv) {
+  // その日の記録で、4つのうちいくつ目標に届いたかを数える
+  function questProgress(lv, dayLogs) {
     const t = questTargets(lv);
+    return QUESTS.map(q => {
+      const goal = q.unit === 'km' ? t.km : t.reps;
+      const got = dayLogs.filter(l => q.ids.includes(l.exerciseId)).reduce((a, l) => a + amount(l, q.unit), 0);
+      return { q, goal, got, done: got >= goal };
+    });
+  }
+  // 合計XP＝全記録のXP＋記録がある日×30＋クエストを達成した日×300。
+  // クエストの目標は「その日の始まりのレベル」で決める（途中でレベルが上がっても、今日の目標は変わらない）
+  function calc() {
+    const byDay = new Map();
+    for (const l of logs.slice().sort((a, b) => a.at - b.at)) {
+      const k = dayKey(l.at);
+      if (!byDay.has(k)) byDay.set(k, []);
+      byDay.get(k).push(l);
+    }
+    const todayK = dayKey(Date.now());
+    let total = 0, today = null;
+    for (const [k, dayLogs] of byDay) {
+      const lv = levelFromXp(total).lv;
+      let xp = DAY_FIRST_XP + dayLogs.reduce((a, l) => a + logXp(l), 0);
+      if (questProgress(lv, dayLogs).every(p => p.done)) xp += QUEST_REWARD_XP;
+      total += xp;
+      if (k === todayK) today = { xp, questLv: lv, logs: dayLogs };
+    }
+    if (!today) today = { xp: 0, questLv: levelFromXp(total).lv, logs: [] };
+    return { total, today };
+  }
+  function drawQuests(lv, dayLogs) {
     $('q-lv').textContent = 'Lv' + lv + 'の目標';
     const box = $('quests');
     box.textContent = '';
     let cleared = 0;
-    for (const q of QUESTS) {
-      const goal = q.unit === 'km' ? t.km : t.reps;
-      const today = dayKey(Date.now());
-      const got = logs.filter(l => q.ids.includes(l.exerciseId) && dayKey(l.at) === today).reduce((a, l) => a + amount(l, q.unit), 0);
-      const done = got >= goal;
+    for (const { q, goal, got, done } of questProgress(lv, dayLogs)) {
       if (done) cleared++;
       const shown = q.unit === 'km' ? (Math.floor(got * 10) / 10).toFixed(1) : String(Math.floor(got));
       const div = document.createElement('div');
@@ -341,14 +391,13 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     msg.textContent = '';
     if (cleared === QUESTS.length) {
       msg.append('今日のクエスト達成！よく動きました。');
-      const r = document.createElement('span'); r.className = 'reward'; r.textContent = 'クリア報酬 +' + QUEST_REWARD_XP + 'XP';
+      const r = document.createElement('span'); r.className = 'reward'; r.textContent = 'クリア報酬 +' + QUEST_REWARD_XP + 'XP 獲得';
       msg.append(document.createElement('br'), r);
     } else msg.textContent = cleared > 0
         ? 'あと' + (QUESTS.length - cleared) + 'つ。できる分だけで大丈夫です。'
         : 'レベルが上がると少しずつ増えて、いつか10km・各100回に届きます。';
   }
-  const currentLv = () => 1; // ステップ5で合計XPから計算する
-  drawQuests(currentLv());
+  render();
 
   // ---- 残り時間のカウントダウン（その日の23:59:59まで）----
   // 時間切れでも罰はなし。0:00になったら新しいクエストに切り替わる
@@ -360,7 +409,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     $('q-left').textContent = p2(Math.floor(sec / 3600)) + ':' + p2(Math.floor(sec / 60) % 60) + ':' + p2(sec % 60);
     $('q-time').className = 'qtime' + (sec < 3600 ? ' soon' : '');
     const k = dayKey(now);
-    if (k !== shownDay) { shownDay = k; drawLogs(); drawQuests(currentLv()); } // 日付が変わったら新しいクエストと、空の今日の記録
+    if (k !== shownDay) { shownDay = k; drawLogs(); render(); } // 日付が変わったら新しいクエストと、空の今日の記録
   }
   tick();
   setInterval(tick, 1000);
@@ -388,7 +437,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     });
     $('err').textContent = saveAll() ? '' : TEXT.saveFail;
     drawLogs();
-    drawQuests(currentLv());
+    render();
     for (const id of ['f-km', 'f-kg', 'f-reps', 'f-sets', 'f-min']) $(id).value = '';
   });
 
