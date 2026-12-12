@@ -1,0 +1,664 @@
+{
+  "tiers": {
+    "6": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"神力","ruby":"ディヴァインパワー"},{"text":"を授かりし"}]},
+          {"segments":[{"text":"武神の加護","ruby":"ウォーブレス"},{"text":"を受けし"}]},
+          {"segments":[{"text":"天威","ruby":"ヘヴンリー"},{"text":"の"}]},
+          {"segments":[{"text":"剛力","ruby":"マイト"},{"text":"を賜る"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"永命","ruby":"イモータリティ"},{"text":"を授かりし"}]},
+          {"segments":[{"text":"聖盾の加護","ruby":"ホーリーシールド"},{"text":"を受けし"}]},
+          {"segments":[{"text":"神鉄","ruby":"オリハルコン"},{"text":"の"}]},
+          {"segments":[{"text":"生命力","ruby":"バイタリティ"},{"text":"を賜る"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"韋駄天の脚","ruby":"ゴッドスピード"},{"text":"を授かりし"}]},
+          {"segments":[{"text":"嵐神の加護","ruby":"ウィンドブレス"},{"text":"を受けし"}]},
+          {"segments":[{"text":"天駆","ruby":"スカイウォーク"},{"text":"の"}]},
+          {"segments":[{"text":"俊敏","ruby":"アジリティ"},{"text":"を賜る"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"神智","ruby":"ディヴァインウィズダム"},{"text":"を授かりし"}]},
+          {"segments":[{"text":"星霊の加護","ruby":"アークブレス"},{"text":"を受けし"}]},
+          {"segments":[{"text":"啓示","ruby":"リヴェレーション"},{"text":"の"}]},
+          {"segments":[{"text":"知性","ruby":"インテリジェンス"},{"text":"を賜る"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"慧眼","ruby":"ゴッドアイ"},{"text":"を授かりし"}]},
+          {"segments":[{"text":"天狼の加護","ruby":"シリウス"},{"text":"を受けし"}]},
+          {"segments":[{"text":"御告げ","ruby":"オラクル"},{"text":"の"}]},
+          {"segments":[{"text":"感覚","ruby":"センス"},{"text":"を賜る"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"闘神の使徒","ruby":"ウォーアポストル"}]},
+          {"segments":[{"text":"剛の半神","ruby":"デミゴッド"}]},
+          {"segments":[{"text":"神罰の代行者","ruby":"パニッシャー"}]},
+          {"segments":[{"text":"破壊の御使い","ruby":"デストロイヤー"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"守護神の使徒","ruby":"ガーディアンアポストル"}]},
+          {"segments":[{"text":"不死の半神","ruby":"イモータルデミゴッド"}]},
+          {"segments":[{"text":"神域の門番","ruby":"ゲートキーパー"}]},
+          {"segments":[{"text":"因果に抗う者","ruby":"フェイトレジスター"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"風神の使徒","ruby":"ゲイルアポストル"}]},
+          {"segments":[{"text":"神速の半神","ruby":"スウィフトデミゴッド"}]},
+          {"segments":[{"text":"天翔ける代行者","ruby":"スカイランナー"}]},
+          {"segments":[{"text":"光速の御使い","ruby":"ライトスピード"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"魔神の使徒","ruby":"アークアポストル"}]},
+          {"segments":[{"text":"叡智の半神","ruby":"ワイズデミゴッド"}]},
+          {"segments":[{"text":"天啓の代行者","ruby":"リヴィーラー"}]},
+          {"segments":[{"text":"禁断の書の守り手","ruby":"ライブラリアン"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"狩猟神の使徒","ruby":"ハントアポストル"}]},
+          {"segments":[{"text":"神眼の半神","ruby":"オールシーアー"}]},
+          {"segments":[{"text":"神託の代行者","ruby":"オラクルプロキシ"}]},
+          {"segments":[{"text":"無心の御使い","ruby":"サイレントエンジェル"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"戦神の盾","ruby":"ウォーシールド"}]},
+          {"segments":[{"text":"狂乱の半神","ruby":"フレンジーデミゴッド"}]},
+          {"segments":[{"text":"不死身の巨神兵","ruby":"タイタンソルジャー"}]},
+          {"segments":[{"text":"神をも砕く重戦士","ruby":"ゴッドクラッシャー"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"剣神の使徒","ruby":"ブレードアポストル"}]},
+          {"segments":[{"text":"閃光の半神","ruby":"フラッシュデミゴッド"}]},
+          {"segments":[{"text":"神速の剣の代行者","ruby":"ソードプロキシ"}]},
+          {"segments":[{"text":"嵐を斬る御使い","ruby":"ストームカッター"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"軍神の使徒","ruby":"ストラテジーアポストル"}]},
+          {"segments":[{"text":"魔剣の半神","ruby":"ルーンデミゴッド"}]},
+          {"segments":[{"text":"天の軍略の代行者","ruby":"ヘヴンタクティシャン"}]},
+          {"segments":[{"text":"神造の魔剣士","ruby":"ディヴァインスペルソード"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"拳神の使徒","ruby":"フィストアポストル"}]},
+          {"segments":[{"text":"獣神の半神","ruby":"ビーストデミゴッド"}]},
+          {"segments":[{"text":"神狼の代行者","ruby":"フェンリルプロキシ"}]},
+          {"segments":[{"text":"闘気の御使い","ruby":"オーラエンジェル"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"旅神の使徒","ruby":"ワンダーアポストル"}]},
+          {"segments":[{"text":"不尽の半神","ruby":"エンドレスデミゴッド"}]},
+          {"segments":[{"text":"天馬を駆る代行者","ruby":"ペガサスライダー"}]},
+          {"segments":[{"text":"千里を越える御使い","ruby":"サウザンドマイル"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"聖神の使徒","ruby":"ホーリーアポストル"}]},
+          {"segments":[{"text":"不老の半神","ruby":"エイジレスデミゴッド"}]},
+          {"segments":[{"text":"封印の代行者","ruby":"シールキーパー"}]},
+          {"segments":[{"text":"霊薬を極めし者","ruby":"エリクサーマスター"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"仙神の使徒","ruby":"セージアポストル"}]},
+          {"segments":[{"text":"悟りの半神","ruby":"エンライトデミゴッド"}]},
+          {"segments":[{"text":"霊峰の代行者","ruby":"サミットプロキシ"}]},
+          {"segments":[{"text":"静寂の御使い","ruby":"クワイエットエンジェル"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"幻神の使徒","ruby":"ミラージュアポストル"}]},
+          {"segments":[{"text":"策謀の半神","ruby":"スキームデミゴッド"}]},
+          {"segments":[{"text":"変幻の代行者","ruby":"シェイプシフター"}]},
+          {"segments":[{"text":"時を欺く御使い","ruby":"タイムトリックスター"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"弓神の使徒","ruby":"ボウアポストル"}]},
+          {"segments":[{"text":"必中の半神","ruby":"ブルズアイデミゴッド"}]},
+          {"segments":[{"text":"天罰を射る代行者","ruby":"ジャッジメントアロー"}]},
+          {"segments":[{"text":"音無き御使い","ruby":"サイレントウィング"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"星神の使徒","ruby":"スターアポストル"}]},
+          {"segments":[{"text":"予知の半神","ruby":"プレコグデミゴッド"}]},
+          {"segments":[{"text":"運命の代行者","ruby":"フェイトプロキシ"}]},
+          {"segments":[{"text":"夢を紡ぐ御使い","ruby":"ドリームウィーバー"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"調和の使徒","ruby":"ハーモニーアポストル"}]},
+          {"segments":[{"text":"万能の半神","ruby":"オムニデミゴッド"}]},
+          {"segments":[{"text":"天秤の代行者","ruby":"ライブラプロキシ"}]},
+          {"segments":[{"text":"混沌の御使い","ruby":"カオスエンジェル"}]}
+        ]
+      }
+    },
+    "7": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"伝承","ruby":"レゲンダ"},{"text":"に刻まれし"}]},
+          {"segments":[{"text":"破壊","ruby":"デストルクティオ"},{"text":"という概念の"}]},
+          {"segments":[{"text":"暴威","ruby":"フロル"},{"text":"なる"}]},
+          {"segments":[{"text":"剛","ruby":"フォルティス"},{"text":"を体現せし"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"悠遠","ruby":"アエテルヌス"},{"text":"に刻まれし"}]},
+          {"segments":[{"text":"守護","ruby":"トゥテラ"},{"text":"という概念の"}]},
+          {"segments":[{"text":"不動","ruby":"イモビリス"},{"text":"なる"}]},
+          {"segments":[{"text":"生命","ruby":"ウィータ"},{"text":"を体現せし"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"刹那","ruby":"モメントゥム"},{"text":"に刻まれし"}]},
+          {"segments":[{"text":"速度","ruby":"ウェロキタス"},{"text":"という概念の"}]},
+          {"segments":[{"text":"迅雷","ruby":"フルメン"},{"text":"なる"}]},
+          {"segments":[{"text":"風","ruby":"ウェントゥス"},{"text":"を体現せし"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"真理","ruby":"ウェリタス"},{"text":"に刻まれし"}]},
+          {"segments":[{"text":"叡智","ruby":"ソフィア"},{"text":"という概念の"}]},
+          {"segments":[{"text":"玄妙","ruby":"アルカナ"},{"text":"なる"}]},
+          {"segments":[{"text":"論理","ruby":"ラティオ"},{"text":"を体現せし"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"直観","ruby":"インテュイティオ"},{"text":"に刻まれし"}]},
+          {"segments":[{"text":"知覚","ruby":"ペルケプティオ"},{"text":"という概念の"}]},
+          {"segments":[{"text":"虚空","ruby":"ウァクウム"},{"text":"なる"}]},
+          {"segments":[{"text":"心眼","ruby":"アニムス"},{"text":"を体現せし"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"戦の神話","ruby":"ウォーミュトス"}]},
+          {"segments":[{"text":"剛力という現象","ruby":"フォルティトゥード"}]},
+          {"segments":[{"text":"天地を砕く者","ruby":"テラフラクトル"}]},
+          {"segments":[{"text":"終末の化身","ruby":"ラグナロク"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"不壊の神話","ruby":"インウィクタ"}]},
+          {"segments":[{"text":"永劫の城壁","ruby":"アエテルナ・ムルス"}]},
+          {"segments":[{"text":"因果拒絶者","ruby":"カウザ・ネガトル"}]},
+          {"segments":[{"text":"不死という概念","ruby":"イモルタリタス"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"疾風の神話","ruby":"ゼピュロス"}]},
+          {"segments":[{"text":"光という現象","ruby":"ルクス"}]},
+          {"segments":[{"text":"時を追い越す者","ruby":"クロノス・ウェロクス"}]},
+          {"segments":[{"text":"瞬間の概念","ruby":"インスタンス"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"魔導の神話","ruby":"マギア・ミュトス"}]},
+          {"segments":[{"text":"理の体現者","ruby":"ロゴス・インカルナタ"}]},
+          {"segments":[{"text":"知という現象","ruby":"グノーシス"}]},
+          {"segments":[{"text":"全知の概念","ruby":"オムニスキエンティア"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"狩猟の神話","ruby":"ウェナトル"}]},
+          {"segments":[{"text":"予兆という現象","ruby":"オーメン"}]},
+          {"segments":[{"text":"万象を感じる者","ruby":"センソリウム"}]},
+          {"segments":[{"text":"無の境地","ruby":"ニヒル"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"不滅の闘神","ruby":"インモルタリス"}]},
+          {"segments":[{"text":"巨神の神話","ruby":"ティターン"}]},
+          {"segments":[{"text":"大地を割る現象","ruby":"テラクエイク"}]},
+          {"segments":[{"text":"不沈の概念","ruby":"ノン・メルゲンス"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"剣の神話","ruby":"グラディウス"}]},
+          {"segments":[{"text":"閃光という現象","ruby":"フルグル"}]},
+          {"segments":[{"text":"音速の剣の概念","ruby":"ソニック・エンシス"}]},
+          {"segments":[{"text":"嵐を断つ者","ruby":"テンペスト・ブレイカー"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"魔剣の神話","ruby":"ルーン・ミュトス"}]},
+          {"segments":[{"text":"軍略という概念","ruby":"ストラテゲマ"}]},
+          {"segments":[{"text":"戦と智の化身","ruby":"ミネルウァ"}]},
+          {"segments":[{"text":"剣理の体現者","ruby":"エンシス・ロゴス"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"拳の神話","ruby":"プグヌス"}]},
+          {"segments":[{"text":"野生という現象","ruby":"フェラ"}]},
+          {"segments":[{"text":"神狼の化身","ruby":"フェンリル"}]},
+          {"segments":[{"text":"闘気という概念","ruby":"アニマ・ベッリ"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"旅路の神話","ruby":"オデュッセイア"}]},
+          {"segments":[{"text":"永遠の疾走という現象","ruby":"ペルペトゥウム"}]},
+          {"segments":[{"text":"八脚の天馬","ruby":"スレイプニル"}]},
+          {"segments":[{"text":"果てを越える者","ruby":"ウルトラ・テルミヌム"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"聖典の神話","ruby":"ビブリア"}]},
+          {"segments":[{"text":"不老という概念","ruby":"アエウム"}]},
+          {"segments":[{"text":"封印の化身","ruby":"シギルム"}]},
+          {"segments":[{"text":"錬金の極致","ruby":"マグヌム・オプス"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"仙境の神話","ruby":"エリュシオン"}]},
+          {"segments":[{"text":"悟りという現象","ruby":"サトリ"}]},
+          {"segments":[{"text":"霊峰の化身","ruby":"オリュンポス"}]},
+          {"segments":[{"text":"静寂の概念","ruby":"シレンティウム"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"幻影の神話","ruby":"ファンタスマ"}]},
+          {"segments":[{"text":"策謀という概念","ruby":"ドルス"}]},
+          {"segments":[{"text":"千変の化身","ruby":"プロテウス"}]},
+          {"segments":[{"text":"時空を欺く者","ruby":"クロノ・トリックスター"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"狩人の神話","ruby":"オリオン"}]},
+          {"segments":[{"text":"必中という現象","ruby":"サジッタ"}]},
+          {"segments":[{"text":"見えざる刃の化身","ruby":"インウィシビリス"}]},
+          {"segments":[{"text":"風切る概念","ruby":"アウラ"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"予言の神話","ruby":"シビュラ"}]},
+          {"segments":[{"text":"運命という概念","ruby":"ファトゥム"}]},
+          {"segments":[{"text":"星辰の化身","ruby":"アストラ"}]},
+          {"segments":[{"text":"夢という現象","ruby":"ソムニウム"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"調和の神話","ruby":"ハルモニア"}]},
+          {"segments":[{"text":"均衡という概念","ruby":"アエクイリブリウム"}]},
+          {"segments":[{"text":"世界を調律する者","ruby":"コスモス・チューナー"}]},
+          {"segments":[{"text":"混沌という現象","ruby":"カオス"}]}
+        ]
+      }
+    },
+    "8": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"神威","ruby":"ヌーメン"},{"text":"を振るう"}]},
+          {"segments":[{"text":"覇天の剛力","ruby":"インペリウム"},{"text":"を持つ"}]},
+          {"segments":[{"text":"武の極み","ruby":"アルス・マグナ"},{"text":"なる"}]},
+          {"segments":[{"text":"剛神","ruby":"ヘラクレス"},{"text":"の"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"神域","ruby":"サンクトゥム"},{"text":"を護る"}]},
+          {"segments":[{"text":"不朽の神体","ruby":"コルプス・アエテルヌム"},{"text":"を持つ"}]},
+          {"segments":[{"text":"不動なる天","ruby":"フィルマメントゥム"},{"text":"の"}]},
+          {"segments":[{"text":"生命神","ruby":"ウィータリス"},{"text":"の"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"神足","ruby":"ウェロキタス・ディウィナ"},{"text":"を振るう"}]},
+          {"segments":[{"text":"天翔ける神足","ruby":"タラリア"},{"text":"を持つ"}]},
+          {"segments":[{"text":"刹那","ruby":"モメント"},{"text":"なる"}]},
+          {"segments":[{"text":"風神","ruby":"アイオロス"},{"text":"の"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"全知","ruby":"オムニスキウス"},{"text":"を振るう"}]},
+          {"segments":[{"text":"万象の知","ruby":"サピエンティア"},{"text":"を持つ"}]},
+          {"segments":[{"text":"神理","ruby":"ディウィナ・ラティオ"},{"text":"なる"}]},
+          {"segments":[{"text":"魔神","ruby":"アルカヌム"},{"text":"の"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"神眼","ruby":"オクルス・デイ"},{"text":"を振るう"}]},
+          {"segments":[{"text":"万象の感覚","ruby":"センスス"},{"text":"を持つ"}]},
+          {"segments":[{"text":"神託","ruby":"オラクルム"},{"text":"なる"}]},
+          {"segments":[{"text":"月神","ruby":"セレネ"},{"text":"の"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"闘神","ruby":"マルス"}]},
+          {"segments":[{"text":"雷槌の主神","ruby":"トール"}]},
+          {"segments":[{"text":"破壊神","ruby":"デストルクトル"}]},
+          {"segments":[{"text":"武の天帝","ruby":"インペラトル"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"守護神","ruby":"トゥテラリス"}]},
+          {"segments":[{"text":"不壊の主神","ruby":"アダマス"}]},
+          {"segments":[{"text":"大地の天帝","ruby":"ガイア"}]},
+          {"segments":[{"text":"因果を拒む神","ruby":"アナンケ・ネガトル"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"南風の神","ruby":"ノトス"}]},
+          {"segments":[{"text":"伝令の主神","ruby":"ヘルメス"}]},
+          {"segments":[{"text":"雷光の神","ruby":"フルミナトル"}]},
+          {"segments":[{"text":"瞬刻の天帝","ruby":"モメントゥム・レクス"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"魔導神","ruby":"マギステル"}]},
+          {"segments":[{"text":"叡智の主神","ruby":"オーディン"}]},
+          {"segments":[{"text":"知の天帝","ruby":"サピエンス・レクス"}]},
+          {"segments":[{"text":"理の体現神","ruby":"ロゴス"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"狩猟神","ruby":"ディアナ"}]},
+          {"segments":[{"text":"千里眼の主神","ruby":"ヘイムダル"}]},
+          {"segments":[{"text":"予兆の天帝","ruby":"アウグル"}]},
+          {"segments":[{"text":"虚無に至りし神","ruby":"ニヒルム"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"戦の守護神","ruby":"ベッロナ"}]},
+          {"segments":[{"text":"巨神の天帝","ruby":"ティタン・レクス"}]},
+          {"segments":[{"text":"不滅の闘神王","ruby":"インウィクトゥス・デウス"}]},
+          {"segments":[{"text":"山を背負う神","ruby":"アトラス"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"剣神","ruby":"グラディウス・デウス"}]},
+          {"segments":[{"text":"閃光の主神","ruby":"フルゴル"}]},
+          {"segments":[{"text":"嵐の天帝","ruby":"テンペスタス"}]},
+          {"segments":[{"text":"神速の剣神","ruby":"ウェロクス・エンシス"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"魔剣の神","ruby":"ルーン・デウス"}]},
+          {"segments":[{"text":"軍略の天帝","ruby":"ストラテゴス"}]},
+          {"segments":[{"text":"智勇の主神","ruby":"アテナ"}]},
+          {"segments":[{"text":"剣と理の神","ruby":"エンシス・ロギコス"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"拳神","ruby":"プギル"}]},
+          {"segments":[{"text":"獣の主神","ruby":"ケルヌンノス"}]},
+          {"segments":[{"text":"神狼の天帝","ruby":"ルプス・レクス"}]},
+          {"segments":[{"text":"闘気の神","ruby":"アニマ・デウス"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"旅の神","ruby":"ウィアトル"}]},
+          {"segments":[{"text":"永遠の疾走神","ruby":"ペルペトゥウス"}]},
+          {"segments":[{"text":"道の主神","ruby":"ヤヌス"}]},
+          {"segments":[{"text":"果てなき天帝","ruby":"インフィニトゥス"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"聖神","ruby":"サンクトゥス"}]},
+          {"segments":[{"text":"不老の主神","ruby":"イドゥン"}]},
+          {"segments":[{"text":"封印の天帝","ruby":"シギッルム・レクス"}]},
+          {"segments":[{"text":"錬金の神","ruby":"ヘルメス・トリスメギストス"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"仙神","ruby":"エレミタ"}]},
+          {"segments":[{"text":"静寂の主神","ruby":"クィエス"}]},
+          {"segments":[{"text":"霊峰の天帝","ruby":"モンス・レクス"}]},
+          {"segments":[{"text":"無心の神","ruby":"ヌッラ・メンス"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"幻の神","ruby":"ファンタソス"}]},
+          {"segments":[{"text":"策謀の主神","ruby":"ロキ"}]},
+          {"segments":[{"text":"千変の天帝","ruby":"メタモルフォシス"}]},
+          {"segments":[{"text":"時空を欺く神","ruby":"クロノ・ドルス"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"弓神","ruby":"アポロン"}]},
+          {"segments":[{"text":"必中の主神","ruby":"サギッタリウス"}]},
+          {"segments":[{"text":"見えざる天帝","ruby":"インウィシビリス・レクス"}]},
+          {"segments":[{"text":"風切る神","ruby":"アウラ・デア"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"予言神","ruby":"プロフェテス"}]},
+          {"segments":[{"text":"運命の主神","ruby":"ノルン"}]},
+          {"segments":[{"text":"星辰の天帝","ruby":"アストラ・レクス"}]},
+          {"segments":[{"text":"夢の神","ruby":"モルペウス"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"調和神","ruby":"ハルモニア・デア"}]},
+          {"segments":[{"text":"万能の主神","ruby":"オムニポテンス"}]},
+          {"segments":[{"text":"天秤の天帝","ruby":"リブラ・レクス"}]},
+          {"segments":[{"text":"混沌と秩序の神","ruby":"カオス・コスモス"}]}
+        ]
+      }
+    },
+    "9": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"原初の力","ruby":"プリマ・ウィス"},{"text":"を宿す"}]},
+          {"segments":[{"text":"星砕き","ruby":"アストロクラッシュ"},{"text":"の"}]},
+          {"segments":[{"text":"天体級","ruby":"アストラル"},{"text":"なる"}]},
+          {"segments":[{"text":"空間を裂く","ruby":"スパティウム"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"原初の生命","ruby":"プリマ・ウィータ"},{"text":"を宿す"}]},
+          {"segments":[{"text":"天核","ruby":"ヌクレウス"},{"text":"の"}]},
+          {"segments":[{"text":"万古不易","ruby":"アエテルニタス"},{"text":"なる"}]},
+          {"segments":[{"text":"世界を支える","ruby":"フルクルム"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"原初の速さ","ruby":"プリマ・ウェロキタス"},{"text":"を宿す"}]},
+          {"segments":[{"text":"星間","ruby":"アンヌス・ルキス"},{"text":"の"}]},
+          {"segments":[{"text":"光を置き去る","ruby":"スペルルクス"}]},
+          {"segments":[{"text":"空間を跳ぶ","ruby":"サルトゥス"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"原初の理","ruby":"プリマ・ラティオ"},{"text":"を宿す"}]},
+          {"segments":[{"text":"星智","ruby":"アストロソフィア"},{"text":"の"}]},
+          {"segments":[{"text":"無数の世界を知る","ruby":"ムルティディメンシオ"}]},
+          {"segments":[{"text":"天球を解く","ruby":"ソルウェンス"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"原初の勘","ruby":"プリマ・センスス"},{"text":"を宿す"}]},
+          {"segments":[{"text":"星詠","ruby":"アストロロギア"},{"text":"の"}]},
+          {"segments":[{"text":"彼方を感じ取る","ruby":"トランスディメンシオ"}]},
+          {"segments":[{"text":"星々の囁きを聴く","ruby":"アウスクルタンス"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"星を砕く者","ruby":"ステラ・フラクトル"}]},
+          {"segments":[{"text":"宇宙の破壊者","ruby":"コスモ・デストルクトル"}]},
+          {"segments":[{"text":"超新星","ruby":"スーパーノヴァ"}]},
+          {"segments":[{"text":"根源の暴威","ruby":"プリモルディアル・フロル"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"星核の守護者","ruby":"コア・ガーディアン"}]},
+          {"segments":[{"text":"次元の防壁","ruby":"ディメンシオ・ムルス"}]},
+          {"segments":[{"text":"不変の恒星","ruby":"ステラ・フィクサ"}]},
+          {"segments":[{"text":"時空不壊の存在","ruby":"アエテルヌム"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"光年の旅人","ruby":"ルクス・ウィアトル"}]},
+          {"segments":[{"text":"彗星","ruby":"コメテス"}]},
+          {"segments":[{"text":"次元跳躍者","ruby":"ディメンション・ジャンパー"}]},
+          {"segments":[{"text":"光を超える者","ruby":"タキオン"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"星の叡智","ruby":"ステラ・ソフィア"}]},
+          {"segments":[{"text":"多次元の魔導","ruby":"マギア・ムルティプレクス"}]},
+          {"segments":[{"text":"宇宙の方程式","ruby":"コスミック・エクウァティオ"}]},
+          {"segments":[{"text":"万物の根源","ruby":"アルケー"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"星の声を聴く者","ruby":"ステラ・アウディトル"}]},
+          {"segments":[{"text":"次元を視る眼","ruby":"ディメンシオ・オクルス"}]},
+          {"segments":[{"text":"宇宙の感覚器","ruby":"コスモ・センソリウム"}]},
+          {"segments":[{"text":"根源の静寂","ruby":"プリモルディアル・シレンティウム"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"星を背負う巨神","ruby":"アトラス・コスミクス"}]},
+          {"segments":[{"text":"銀河の重戦士","ruby":"ガラクシアス"}]},
+          {"segments":[{"text":"次元を砕く巨体","ruby":"ディメンシオ・ブレイカー"}]},
+          {"segments":[{"text":"不滅の恒星神","ruby":"ソル・インウィクトゥス"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"流星の剣","ruby":"メテオル"}]},
+          {"segments":[{"text":"銀河を斬る者","ruby":"ギャラクシー・カッター"}]},
+          {"segments":[{"text":"次元断ち","ruby":"ディメンシオ・スラッシュ"}]},
+          {"segments":[{"text":"光速の一閃","ruby":"ルクス・フラッシュ"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"宇宙の戦略家","ruby":"コスモ・ストラテゴス"}]},
+          {"segments":[{"text":"次元の魔剣","ruby":"ディメンシオ・ルーン"}]},
+          {"segments":[{"text":"星を穿つ理","ruby":"ステラ・ロゴス"}]},
+          {"segments":[{"text":"根源の剣理","ruby":"アルケー・エンシス"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"銀河の獣","ruby":"ギャラクシー・ビースト"}]},
+          {"segments":[{"text":"星喰らいの狼","ruby":"ハティ"}]},
+          {"segments":[{"text":"次元の闘気","ruby":"ディメンシオ・オーラ"}]},
+          {"segments":[{"text":"宇宙を感じる拳","ruby":"コスモ・フィスト"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"銀河の旅人","ruby":"ギャラクシー・ワンダラー"}]},
+          {"segments":[{"text":"果てなき彗星","ruby":"エターナル・コメット"}]},
+          {"segments":[{"text":"次元を渡る者","ruby":"ディメンシオ・ウィアトル"}]},
+          {"segments":[{"text":"宇宙の果ての走者","ruby":"ウルティマ・ランナー"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"星の賢者","ruby":"ステラ・サピエンス"}]},
+          {"segments":[{"text":"宇宙の記憶","ruby":"アカシック・レコード"}]},
+          {"segments":[{"text":"次元の封印","ruby":"ディメンシオ・シギルム"}]},
+          {"segments":[{"text":"根源の錬成","ruby":"アルス・マテリアエ"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"星の行者","ruby":"ステラ・エレミタ"}]},
+          {"segments":[{"text":"宇宙と一体の者","ruby":"ウニウェルスム"}]},
+          {"segments":[{"text":"次元の静寂","ruby":"ディメンシオ・シレンティウム"}]},
+          {"segments":[{"text":"銀河の瞑想者","ruby":"ギャラクシー・メディテーター"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"星の幻術師","ruby":"ステラ・イルシオ"}]},
+          {"segments":[{"text":"次元の奇術師","ruby":"ディメンシオ・マギクス"}]},
+          {"segments":[{"text":"宇宙を欺く者","ruby":"コスモ・トリックスター"}]},
+          {"segments":[{"text":"多元の変幻","ruby":"ムルティ・プロテウス"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"流星の射手","ruby":"メテオ・アーチャー"}]},
+          {"segments":[{"text":"銀河を射抜く者","ruby":"ギャラクシー・アロー"}]},
+          {"segments":[{"text":"次元の狙撃手","ruby":"ディメンシオ・スナイパー"}]},
+          {"segments":[{"text":"星光の刃","ruby":"ステラ・ブレード"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"星辰を読む者","ruby":"ステラ・レクトル"}]},
+          {"segments":[{"text":"宇宙の予言者","ruby":"コスモ・オラクル"}]},
+          {"segments":[{"text":"多元の運命","ruby":"ムルティ・ファトゥム"}]},
+          {"segments":[{"text":"夢と現の境界","ruby":"リミナル"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"星の均衡","ruby":"ステラ・アエクイリブリウム"}]},
+          {"segments":[{"text":"銀河の調停者","ruby":"ギャラクシー・メディアトル"}]},
+          {"segments":[{"text":"多次元の調律者","ruby":"ムルティ・チューナー"}]},
+          {"segments":[{"text":"宇宙の混沌","ruby":"コスミック・カオス"}]}
+        ]
+      }
+    },
+    "10": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"全能","ruby":"オムニポテンティア"},{"text":"なる"}]},
+          {"segments":[{"text":"比類なき剛","ruby":"ウニクス"},{"text":"の"}]},
+          {"segments":[{"text":"果てなき力","ruby":"インフィニタス"},{"text":"を宿す"}]},
+          {"segments":[{"text":"終焉を告げる","ruby":"エスカトン"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"永久","ruby":"インモルタリタス"},{"text":"なる"}]},
+          {"segments":[{"text":"金剛の護り","ruby":"ダイヤモンド・ガード"},{"text":"の"}]},
+          {"segments":[{"text":"尽きぬ命","ruby":"ウィータ・インフィニタ"},{"text":"を宿す"}]},
+          {"segments":[{"text":"滅びを退ける","ruby":"ネガティオ"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"無窮","ruby":"ウビクイタス"},{"text":"なる"}]},
+          {"segments":[{"text":"光をも凌ぐ","ruby":"スプラ・ルーメン"}]},
+          {"segments":[{"text":"尽きぬ速さ","ruby":"インフィニタ・ウェロキタス"},{"text":"を宿す"}]},
+          {"segments":[{"text":"時を超越する","ruby":"トランスケンデンス"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"無謬","ruby":"オムニスキエンティア"},{"text":"なる"}]},
+          {"segments":[{"text":"至高の英知","ruby":"スプレマ・サピエンティア"},{"text":"の"}]},
+          {"segments":[{"text":"尽きぬ叡智","ruby":"インフィニタ・サピエンティア"},{"text":"を宿す"}]},
+          {"segments":[{"text":"万理を識る","ruby":"パンソフィア"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"全感","ruby":"オムニセンスス"},{"text":"なる"}]},
+          {"segments":[{"text":"至高の眼","ruby":"スプレマ・ウィシオ"},{"text":"の"}]},
+          {"segments":[{"text":"尽きぬ知覚","ruby":"インフィニタ・ペルケプティオ"},{"text":"を宿す"}]},
+          {"segments":[{"text":"虚無を視る","ruby":"ニヒル・ウィデンス"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"唯一の武神","ruby":"ウヌス・マルス"}]},
+          {"segments":[{"text":"絶対破壊者","ruby":"アブソリュート・デストロイヤー"}]},
+          {"segments":[{"text":"万物を砕く絶対者","ruby":"オムニ・フラクトル"}]},
+          {"segments":[{"text":"力の唯一神","ruby":"デウス・フォルティス"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"不滅の唯一神","ruby":"デウス・イモルタリス"}]},
+          {"segments":[{"text":"絶対の盾","ruby":"アブソリュート・アイギス"}]},
+          {"segments":[{"text":"永遠の存在","ruby":"エッセ・アエテルヌム"}]},
+          {"segments":[{"text":"終わりを拒む者","ruby":"ネガトル・フィニス"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"遍在する神","ruby":"デウス・ウビクエ"}]},
+          {"segments":[{"text":"絶対の瞬間","ruby":"アブソリュート・モーメント"}]},
+          {"segments":[{"text":"時の外に立つ者","ruby":"エクストラ・テンプス"}]},
+          {"segments":[{"text":"無限速の唯一神","ruby":"デウス・インフィニトゥス"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"全知の唯一神","ruby":"デウス・オムニスキウス"}]},
+          {"segments":[{"text":"絶対の理","ruby":"アブソリュート・ロゴス"}]},
+          {"segments":[{"text":"世界を記す者","ruby":"スクリプトル・ムンディ"}]},
+          {"segments":[{"text":"真理そのもの","ruby":"ウェリタス"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"全てを感じる神","ruby":"デウス・センティエンス"}]},
+          {"segments":[{"text":"絶対の静寂","ruby":"アブソリュート・サイレンス"}]},
+          {"segments":[{"text":"万象の眼","ruby":"オクルス・オムニウム"}]},
+          {"segments":[{"text":"無の極致","ruby":"アブソリュート・ゼロ"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"不滅の闘神帝","ruby":"インウィクトゥス・レクス"}]},
+          {"segments":[{"text":"絶対の重戦士","ruby":"アブソリュート・ウォリアー"}]},
+          {"segments":[{"text":"世界を支える絶対者","ruby":"アクシス・ムンディ"}]},
+          {"segments":[{"text":"不壊の唯一神","ruby":"デウス・アダマス"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"絶対の剣","ruby":"アブソリュート・ブレード"}]},
+          {"segments":[{"text":"唯一の剣神","ruby":"ウヌス・グラディウス"}]},
+          {"segments":[{"text":"時を斬る者","ruby":"クロノ・スレイヤー"}]},
+          {"segments":[{"text":"光より速き一閃","ruby":"ウルトラ・ルクス"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"絶対の軍神","ruby":"アブソリュート・ストラテゴス"}]},
+          {"segments":[{"text":"唯一の魔剣神","ruby":"ウヌス・ルーン"}]},
+          {"segments":[{"text":"世界を律する剣","ruby":"レクス・ムンディ"}]},
+          {"segments":[{"text":"剣理の唯一神","ruby":"デウス・エンシス"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"絶対の拳","ruby":"アブソリュート・フィスト"}]},
+          {"segments":[{"text":"唯一の獣神","ruby":"ウヌス・ベスティア"}]},
+          {"segments":[{"text":"万物の闘気","ruby":"オムニ・オーラ"}]},
+          {"segments":[{"text":"野生の唯一神","ruby":"デウス・フェラ"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"果てなき唯一神","ruby":"デウス・ウィアトル"}]},
+          {"segments":[{"text":"絶対の旅人","ruby":"アブソリュート・ワンダラー"}]},
+          {"segments":[{"text":"永劫を駆ける者","ruby":"アエウム・クルソル"}]},
+          {"segments":[{"text":"全ての道の終点","ruby":"オメガ"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"聖なる唯一神","ruby":"デウス・サンクトゥス"}]},
+          {"segments":[{"text":"絶対の賢者","ruby":"アブソリュート・セージ"}]},
+          {"segments":[{"text":"不老不死の真理","ruby":"エリクシル・ウェリタス"}]},
+          {"segments":[{"text":"万物の錬成者","ruby":"オプス・オムニウム"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"静寂の唯一神","ruby":"デウス・シレンティウム"}]},
+          {"segments":[{"text":"絶対の悟り","ruby":"アブソリュート・サトリ"}]},
+          {"segments":[{"text":"天地と一つになりし者","ruby":"ウヌス・ムンドゥス"}]},
+          {"segments":[{"text":"無我の極致","ruby":"ヌッルス・エゴ"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"幻の唯一神","ruby":"デウス・ファンタスマ"}]},
+          {"segments":[{"text":"絶対の奇術","ruby":"アブソリュート・トリック"}]},
+          {"segments":[{"text":"世界を欺く者","ruby":"デケプトル・ムンディ"}]},
+          {"segments":[{"text":"無限の変幻","ruby":"プロテウス・アエテルヌス"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"必中の唯一神","ruby":"デウス・サギッタ"}]},
+          {"segments":[{"text":"絶対の狙撃","ruby":"アブソリュート・ショット"}]},
+          {"segments":[{"text":"見えざる絶対者","ruby":"インウィシビリス・アブソルトゥス"}]},
+          {"segments":[{"text":"光の矢","ruby":"サギッタ・ルキス"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"運命の唯一神","ruby":"デウス・ファトゥム"}]},
+          {"segments":[{"text":"絶対の予言","ruby":"アブソリュート・オラクル"}]},
+          {"segments":[{"text":"全ての未来を視る者","ruby":"オムニ・フトゥルム"}]},
+          {"segments":[{"text":"夢そのもの","ruby":"ソムニウム・アブソルトゥム"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"完全なる均衡の神","ruby":"デウス・アエクイリブリウム"}]},
+          {"segments":[{"text":"万能の唯一神","ruby":"デウス・オムニア"}]},
+          {"segments":[{"text":"世界そのもの","ruby":"ムンドゥス"}]},
+          {"segments":[{"text":"混沌と秩序の創造主","ruby":"クレアトル・カオス・コスモス"}]}
+        ]
+      }
+    }
+  }
+}

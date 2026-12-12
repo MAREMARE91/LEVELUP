@@ -1,0 +1,664 @@
+{
+  "tiers": {
+    "1": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"ひたすら鍛える"}]},
+          {"segments":[{"text":"力こぶを誇る"}]},
+          {"segments":[{"text":"腕まくりした"}]},
+          {"segments":[{"text":"少し腕の立つ"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"根性一筋の"}]},
+          {"segments":[{"text":"打たれ強い"}]},
+          {"segments":[{"text":"粘り腰の"}]},
+          {"segments":[{"text":"少しタフな"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"駆け足一筋の"}]},
+          {"segments":[{"text":"すばしっこい"}]},
+          {"segments":[{"text":"身軽な"}]},
+          {"segments":[{"text":"少し足の速い"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"学び一筋の"}]},
+          {"segments":[{"text":"物覚えのいい"}]},
+          {"segments":[{"text":"本好きの"}]},
+          {"segments":[{"text":"少し賢い"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"勘一筋の"}]},
+          {"segments":[{"text":"目ざとい"}]},
+          {"segments":[{"text":"耳の良い"}]},
+          {"segments":[{"text":"少し鋭い"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"見習い戦士"}]},
+          {"segments":[{"text":"腕自慢の闘士"}]},
+          {"segments":[{"text":"暴れ子熊"}]},
+          {"segments":[{"text":"怪力無双の小僧"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"見習い盾持ち"}]},
+          {"segments":[{"text":"我慢強い門番"}]},
+          {"segments":[{"text":"石頭の子ヤギ"}]},
+          {"segments":[{"text":"不倒の村人"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"見習い斥候"}]},
+          {"segments":[{"text":"韋駄天小僧"}]},
+          {"segments":[{"text":"疾風の子ウサギ"}]},
+          {"segments":[{"text":"電光の子リス"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"見習い魔法使い"}]},
+          {"segments":[{"text":"村の物知り博士"}]},
+          {"segments":[{"text":"知恵袋の子フクロウ"}]},
+          {"segments":[{"text":"天才児"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"見習い狩人"}]},
+          {"segments":[{"text":"夜目の利く番犬"}]},
+          {"segments":[{"text":"鼻利きの子ギツネ"}]},
+          {"segments":[{"text":"第六感の村人"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"見習い重戦士"}]},
+          {"segments":[{"text":"力自慢の木こり"}]},
+          {"segments":[{"text":"頑丈な子イノシシ"}]},
+          {"segments":[{"text":"鉄腕の荷運び"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"見習い剣士"}]},
+          {"segments":[{"text":"喧嘩早い若武者"}]},
+          {"segments":[{"text":"跳ねる子ヒョウ"}]},
+          {"segments":[{"text":"突撃小僧"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"見習い魔法剣士"}]},
+          {"segments":[{"text":"頭脳派の力持ち"}]},
+          {"segments":[{"text":"作戦好きの子ザル"}]},
+          {"segments":[{"text":"筋肉学者"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"見習い格闘家"}]},
+          {"segments":[{"text":"野生の勘の木こり"}]},
+          {"segments":[{"text":"嗅ぎ分ける子オオカミ"}]},
+          {"segments":[{"text":"山育ちの暴れん坊"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"見習い旅人"}]},
+          {"segments":[{"text":"走り続ける郵便屋"}]},
+          {"segments":[{"text":"粘り強い子ジカ"}]},
+          {"segments":[{"text":"不眠の伝令"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"見習い僧侶"}]},
+          {"segments":[{"text":"物静かな書庫番"}]},
+          {"segments":[{"text":"粘り勝ちの子ガメ"}]},
+          {"segments":[{"text":"不屈の勉強家"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"見習い修行僧"}]},
+          {"segments":[{"text":"薬草摘みの村人"}]},
+          {"segments":[{"text":"耳ざとい子グマ"}]},
+          {"segments":[{"text":"滝に打たれる若者"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"見習い手品師"}]},
+          {"segments":[{"text":"機転の利く使い走り"}]},
+          {"segments":[{"text":"いたずら子ネコ"}]},
+          {"segments":[{"text":"神出鬼没の小僧"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"見習い弓使い"}]},
+          {"segments":[{"text":"木登り上手の子ザル"}]},
+          {"segments":[{"text":"風読みの子ツバメ"}]},
+          {"segments":[{"text":"忍び足の見張り番"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"見習い占い師"}]},
+          {"segments":[{"text":"星を数える子供"}]},
+          {"segments":[{"text":"夢見る子フクロウ"}]},
+          {"segments":[{"text":"予知夢を見る村人"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"均整のとれた村人"}]},
+          {"segments":[{"text":"何でも屋"}]},
+          {"segments":[{"text":"器用貧乏"}]},
+          {"segments":[{"text":"気まぐれな冒険者"}]}
+        ]
+      }
+    },
+    "2": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"剛力一筋の"}]},
+          {"segments":[{"text":"豪腕の"}]},
+          {"segments":[{"text":"鍛え抜かれた"}]},
+          {"segments":[{"text":"力強き"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"鉄壁一筋の"}]},
+          {"segments":[{"text":"不撓の"}]},
+          {"segments":[{"text":"頑健なる"}]},
+          {"segments":[{"text":"粘り強き"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"疾走一筋の"}]},
+          {"segments":[{"text":"俊足の"}]},
+          {"segments":[{"text":"軽業の"}]},
+          {"segments":[{"text":"素早き"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"研鑽一筋の"}]},
+          {"segments":[{"text":"博識の"}]},
+          {"segments":[{"text":"聡明なる"}]},
+          {"segments":[{"text":"賢き"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"観察一筋の"}]},
+          {"segments":[{"text":"鷹の目の"}]},
+          {"segments":[{"text":"鋭敏なる"}]},
+          {"segments":[{"text":"勘の良い"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"熟練の闘士"}]},
+          {"segments":[{"text":"剛腕の猛将"}]},
+          {"segments":[{"text":"猛り狂う大熊"}]},
+          {"segments":[{"text":"一撃必殺の達人"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"歴戦の重騎士"}]},
+          {"segments":[{"text":"不動の守護者"}]},
+          {"segments":[{"text":"鋼の甲羅を持つ大亀"}]},
+          {"segments":[{"text":"千撃に耐える達人"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"熟練の斥候"}]},
+          {"segments":[{"text":"疾風の剣客"}]},
+          {"segments":[{"text":"大地を駆ける狼"}]},
+          {"segments":[{"text":"神速の達人"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"熟練の魔導士"}]},
+          {"segments":[{"text":"碩学の賢者"}]},
+          {"segments":[{"text":"万巻を読み解く学匠"}]},
+          {"segments":[{"text":"大魔導の達人"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"熟練の狩人"}]},
+          {"segments":[{"text":"千里眼の射手"}]},
+          {"segments":[{"text":"闇夜の猛禽"}]},
+          {"segments":[{"text":"心眼の達人"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"熟練の重戦士"}]},
+          {"segments":[{"text":"鋼の斧使い"}]},
+          {"segments":[{"text":"岩をも砕く猛牛"}]},
+          {"segments":[{"text":"不沈の剛将"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"熟練の剣士"}]},
+          {"segments":[{"text":"疾風の剣豪"}]},
+          {"segments":[{"text":"獲物を狩る黒豹"}]},
+          {"segments":[{"text":"瞬撃の武芸者"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"熟練の魔法剣士"}]},
+          {"segments":[{"text":"智将"}]},
+          {"segments":[{"text":"戦術を操る大鷲"}]},
+          {"segments":[{"text":"剣と魔の達人"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"熟練の拳法家"}]},
+          {"segments":[{"text":"野生の格闘家"}]},
+          {"segments":[{"text":"群れを率いる銀狼"}]},
+          {"segments":[{"text":"気配を断つ武人"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"熟練の旅人"}]},
+          {"segments":[{"text":"不眠不休の伝令"}]},
+          {"segments":[{"text":"荒野を渡る駿馬"}]},
+          {"segments":[{"text":"倒れぬ韋駄天"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"熟練の僧侶"}]},
+          {"segments":[{"text":"癒しの賢者"}]},
+          {"segments":[{"text":"長き時を生きる古亀"}]},
+          {"segments":[{"text":"不屈の錬金術師"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"熟練の修行僧"}]},
+          {"segments":[{"text":"山籠もりの行者"}]},
+          {"segments":[{"text":"雪山の白熊"}]},
+          {"segments":[{"text":"気を操る達人"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"熟練の奇術師"}]},
+          {"segments":[{"text":"策士"}]},
+          {"segments":[{"text":"化かし上手の古狐"}]},
+          {"segments":[{"text":"神出鬼没の軍師"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"熟練の弓兵"}]},
+          {"segments":[{"text":"狙撃の名手"}]},
+          {"segments":[{"text":"空を裂く隼"}]},
+          {"segments":[{"text":"百発百中の達人"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"熟練の占星術師"}]},
+          {"segments":[{"text":"星読みの賢者"}]},
+          {"segments":[{"text":"月夜の白梟"}]},
+          {"segments":[{"text":"未来視の達人"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"均衡の達人"}]},
+          {"segments":[{"text":"万能の冒険者"}]},
+          {"segments":[{"text":"変幻自在の旅人"}]},
+          {"segments":[{"text":"型破りの風来坊"}]}
+        ]
+      }
+    },
+    "3": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"剛勇無双","ruby":"ブレイブ"},{"text":"の"}]},
+          {"segments":[{"text":"豪胆","ruby":"マイティ"},{"text":"たる"}]},
+          {"segments":[{"text":"猛き","ruby":"ワイルド"}]},
+          {"segments":[{"text":"力","ruby":"パワー"},{"text":"を宿す"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"金剛不壊","ruby":"アダマント"},{"text":"の"}]},
+          {"segments":[{"text":"難攻不落","ruby":"フォートレス"},{"text":"たる"}]},
+          {"segments":[{"text":"不屈","ruby":"タフネス"},{"text":"の"}]},
+          {"segments":[{"text":"堅牢","ruby":"ソリッド"},{"text":"なる"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"電光石火","ruby":"ライトニング"},{"text":"の"}]},
+          {"segments":[{"text":"迅速","ruby":"スウィフト"},{"text":"たる"}]},
+          {"segments":[{"text":"風","ruby":"ウィンド"},{"text":"を纏う"}]},
+          {"segments":[{"text":"軽やか","ruby":"ライト"},{"text":"なる"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"叡智","ruby":"ウィズダム"},{"text":"の"}]},
+          {"segments":[{"text":"碩学","ruby":"スカラー"},{"text":"たる"}]},
+          {"segments":[{"text":"魔力","ruby":"マナ"},{"text":"を宿す"}]},
+          {"segments":[{"text":"明晰","ruby":"クレバー"},{"text":"なる"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"心眼","ruby":"インサイト"},{"text":"の"}]},
+          {"segments":[{"text":"鷹の目","ruby":"ホークアイ"},{"text":"たる"}]},
+          {"segments":[{"text":"直感","ruby":"インスティンクト"},{"text":"を宿す"}]},
+          {"segments":[{"text":"冴え渡る","ruby":"シャープ"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"英雄","ruby":"ヒーロー"}]},
+          {"segments":[{"text":"剛腕の覇者","ruby":"チャンピオン"}]},
+          {"segments":[{"text":"竜殺し","ruby":"ドラゴンスレイヤー"}]},
+          {"segments":[{"text":"怪力の巨人","ruby":"タイタン"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"聖騎士","ruby":"パラディン"}]},
+          {"segments":[{"text":"鉄壁の守護者","ruby":"ガーディアン"}]},
+          {"segments":[{"text":"岩の巨兵","ruby":"ゴーレム"}]},
+          {"segments":[{"text":"不死身の英傑","ruby":"イモータル"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"疾風の英雄","ruby":"ゲイル"}]},
+          {"segments":[{"text":"神速の剣士","ruby":"ソニックブレイド"}]},
+          {"segments":[{"text":"天馬","ruby":"ペガサス"}]},
+          {"segments":[{"text":"稲妻の申し子","ruby":"ボルト"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"大魔導士","ruby":"アークメイジ"}]},
+          {"segments":[{"text":"賢者","ruby":"セージ"}]},
+          {"segments":[{"text":"知恵の幻獣","ruby":"スフィンクス"}]},
+          {"segments":[{"text":"禁術使い","ruby":"フォービドゥン"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"名うての狩人","ruby":"ハンター"}]},
+          {"segments":[{"text":"遠見の英傑","ruby":"ファーサイト"}]},
+          {"segments":[{"text":"幻獣を狩る者","ruby":"ビーストハンター"}]},
+          {"segments":[{"text":"明鏡止水の人","ruby":"クリアマインド"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"重装の英雄","ruby":"ヘヴィウォリアー"}]},
+          {"segments":[{"text":"狂戦士","ruby":"バーサーカー"}]},
+          {"segments":[{"text":"不沈の鬼神","ruby":"アンシンカブル"}]},
+          {"segments":[{"text":"城壁の巨人","ruby":"ギガント"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"剣聖","ruby":"ソードマスター"}]},
+          {"segments":[{"text":"瞬撃の豪傑","ruby":"ブリッツ"}]},
+          {"segments":[{"text":"獅子鷲","ruby":"グリフォン"}]},
+          {"segments":[{"text":"電撃の剣闘士","ruby":"グラディエーター"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"魔法剣士","ruby":"ルーンナイト"}]},
+          {"segments":[{"text":"軍神の申し子","ruby":"ストラテジスト"}]},
+          {"segments":[{"text":"魔剣使い","ruby":"ミスティックブレード"}]},
+          {"segments":[{"text":"知略の英雄","ruby":"タクティシャン"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"拳聖","ruby":"グラップラー"}]},
+          {"segments":[{"text":"獣王拳の使い手","ruby":"ビーストファング"}]},
+          {"segments":[{"text":"魔狼","ruby":"フェンリル"}]},
+          {"segments":[{"text":"殺気を読む豪傑","ruby":"ウォーセンス"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"旅の英雄","ruby":"ワンダラー"}]},
+          {"segments":[{"text":"荒野の踏破者","ruby":"パスファインダー"}]},
+          {"segments":[{"text":"一角獣","ruby":"ユニコーン"}]},
+          {"segments":[{"text":"終わりなき疾走者","ruby":"エンドレスランナー"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"司教","ruby":"ビショップ"}]},
+          {"segments":[{"text":"癒しの大賢者","ruby":"ハイヒーラー"}]},
+          {"segments":[{"text":"古き守護獣","ruby":"エルダーガーディアン"}]},
+          {"segments":[{"text":"賢者の錬金術師","ruby":"アルケミスト"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"聖僧","ruby":"モンク"}]},
+          {"segments":[{"text":"気功の達人","ruby":"チャクラマスター"}]},
+          {"segments":[{"text":"霊山の白虎","ruby":"ホワイトタイガー"}]},
+          {"segments":[{"text":"不動の行者","ruby":"イモービル"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"幻術師","ruby":"イリュージョニスト"}]},
+          {"segments":[{"text":"神算の策士","ruby":"トリックスター"}]},
+          {"segments":[{"text":"九尾の狐","ruby":"ナインテイル"}]},
+          {"segments":[{"text":"風の魔術師","ruby":"ウィンドメイジ"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"狙撃手","ruby":"スナイパー"}]},
+          {"segments":[{"text":"風の射手","ruby":"ウィンドアーチャー"}]},
+          {"segments":[{"text":"隼の化身","ruby":"ファルコン"}]},
+          {"segments":[{"text":"音無き暗殺者","ruby":"サイレントアサシン"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"予言者","ruby":"プロフェット"}]},
+          {"segments":[{"text":"占星の大家","ruby":"アストロロジャー"}]},
+          {"segments":[{"text":"夢を渡る白梟","ruby":"ドリームオウル"}]},
+          {"segments":[{"text":"運命を視る者","ruby":"フェイトシーカー"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"均衡の英雄","ruby":"バランサー"}]},
+          {"segments":[{"text":"万能の勇士","ruby":"オールラウンダー"}]},
+          {"segments":[{"text":"変幻の幻獣","ruby":"キメラ"}]},
+          {"segments":[{"text":"七つの顔を持つ者","ruby":"メニーフェイス"}]}
+        ]
+      }
+    },
+    "4": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"破壊","ruby":"デストロイ"},{"text":"を極めし"}]},
+          {"segments":[{"text":"天変地異","ruby":"カタストロフ"},{"text":"の"}]},
+          {"segments":[{"text":"苛烈","ruby":"ヴァイオレンス"},{"text":"なる"}]},
+          {"segments":[{"text":"剛力","ruby":"ストレングス"},{"text":"を纏う"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"不滅","ruby":"インデストラクティブ"},{"text":"を極めし"}]},
+          {"segments":[{"text":"金城鉄壁","ruby":"イージス"},{"text":"の"}]},
+          {"segments":[{"text":"悠久","ruby":"エターナル"},{"text":"なる"}]},
+          {"segments":[{"text":"堅固","ruby":"フォーティチュード"},{"text":"を纏う"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"神速","ruby":"ソニック"},{"text":"を極めし"}]},
+          {"segments":[{"text":"迅雷","ruby":"サンダー"},{"text":"の"}]},
+          {"segments":[{"text":"縮地","ruby":"ブリンク"},{"text":"なる"}]},
+          {"segments":[{"text":"疾風","ruby":"ゲイル"},{"text":"を纏う"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"叡智","ruby":"ウィズダム"},{"text":"を極めし"}]},
+          {"segments":[{"text":"禁忌","ruby":"タブー"},{"text":"の"}]},
+          {"segments":[{"text":"深淵","ruby":"アビス"},{"text":"なる"}]},
+          {"segments":[{"text":"秘術","ruby":"ソーサリー"},{"text":"を纏う"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"超感覚","ruby":"エクストラセンス"},{"text":"を極めし"}]},
+          {"segments":[{"text":"天眼","ruby":"ヘヴンズアイ"},{"text":"の"}]},
+          {"segments":[{"text":"先見","ruby":"プレコグ"},{"text":"なる"}]},
+          {"segments":[{"text":"殺気","ruby":"オーラ"},{"text":"を纏う"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"伝説の闘士","ruby":"レジェンド"}]},
+          {"segments":[{"text":"災厄の猛将","ruby":"カラミティ"}]},
+          {"segments":[{"text":"修羅","ruby":"アシュラ"}]},
+          {"segments":[{"text":"暴虐の化身","ruby":"ベヒモス"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"伝説の重騎士","ruby":"レジェンドナイト"}]},
+          {"segments":[{"text":"不落の要塞","ruby":"フォートレス"}]},
+          {"segments":[{"text":"超越せし巨兵","ruby":"コロッサス"}]},
+          {"segments":[{"text":"不壊の超越者","ruby":"インヴィンシブル"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"伝説の疾走者","ruby":"レジェンドランナー"}]},
+          {"segments":[{"text":"災厄の旋風","ruby":"テンペスト"}]},
+          {"segments":[{"text":"時を置き去る者","ruby":"オーバークロック"}]},
+          {"segments":[{"text":"残像の超越者","ruby":"アフターイメージ"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"伝説の大魔導","ruby":"グランドメイジ"}]},
+          {"segments":[{"text":"禁書の主","ruby":"グリモワール"}]},
+          {"segments":[{"text":"災厄の術者","ruby":"カラミティキャスター"}]},
+          {"segments":[{"text":"理の超越者","ruby":"トランセンダー"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"伝説の狩人","ruby":"レジェンドハンター"}]},
+          {"segments":[{"text":"万物を見通す者","ruby":"オールシーイング"}]},
+          {"segments":[{"text":"災厄の予見者","ruby":"ドゥームセイヤー"}]},
+          {"segments":[{"text":"無我の超越者","ruby":"ノーマインド"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"伝説の重戦士","ruby":"レジェンドウォリアー"}]},
+          {"segments":[{"text":"怒れる巨人","ruby":"レイジングジャイアント"}]},
+          {"segments":[{"text":"不壊の鬼神","ruby":"アンブレイカブル"}]},
+          {"segments":[{"text":"災厄の巨鬼","ruby":"カラミティオーガ"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"伝説の剣聖","ruby":"レジェンドブレード"}]},
+          {"segments":[{"text":"一閃の災厄","ruby":"フラッシュカラミティ"}]},
+          {"segments":[{"text":"嵐の剣鬼","ruby":"ストームブレイド"}]},
+          {"segments":[{"text":"音を超えし剣士","ruby":"ソニックセイバー"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"伝説の魔法剣士","ruby":"ミスティックナイト"}]},
+          {"segments":[{"text":"戦略の超越者","ruby":"グランドストラテジスト"}]},
+          {"segments":[{"text":"魔剣の災厄","ruby":"カースドブレイド"}]},
+          {"segments":[{"text":"理と剛の覇者","ruby":"ロジカルパワー"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"伝説の拳聖","ruby":"レジェンドフィスト"}]},
+          {"segments":[{"text":"獣の超越者","ruby":"ビーストトランセンド"}]},
+          {"segments":[{"text":"魔狼の主","ruby":"ウルフロード"}]},
+          {"segments":[{"text":"闘気の災厄","ruby":"バトルオーラ"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"伝説の踏破者","ruby":"レジェンドトラベラー"}]},
+          {"segments":[{"text":"果てなき旅人","ruby":"エンドレスワンダラー"}]},
+          {"segments":[{"text":"嵐を駆ける幻馬","ruby":"ストームスティード"}]},
+          {"segments":[{"text":"不死身の疾走者","ruby":"イモータルランナー"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"伝説の大司教","ruby":"アークビショップ"}]},
+          {"segments":[{"text":"不老の賢者","ruby":"エルダーセージ"}]},
+          {"segments":[{"text":"災厄を封じる者","ruby":"シーラー"}]},
+          {"segments":[{"text":"不朽の錬金王","ruby":"グランドアルケミスト"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"伝説の聖僧","ruby":"レジェンドモンク"}]},
+          {"segments":[{"text":"悟りの行者","ruby":"エンライテンド"}]},
+          {"segments":[{"text":"霊峰の主","ruby":"マウンテンロード"}]},
+          {"segments":[{"text":"無心の超越者","ruby":"ゼンマスター"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"伝説の幻術師","ruby":"ミラージュ"}]},
+          {"segments":[{"text":"災厄の策士","ruby":"カラミティトリックスター"}]},
+          {"segments":[{"text":"千変万化の怪","ruby":"シェイプシフター"}]},
+          {"segments":[{"text":"時空の奇術師","ruby":"タイムトリッカー"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"伝説の狙撃手","ruby":"レジェンドスナイパー"}]},
+          {"segments":[{"text":"必中の超越者","ruby":"ブルズアイ"}]},
+          {"segments":[{"text":"災厄の暗殺者","ruby":"カラミティアサシン"}]},
+          {"segments":[{"text":"見えざる刃","ruby":"インビジブルブレード"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"伝説の予言者","ruby":"オラクル"}]},
+          {"segments":[{"text":"運命の超越者","ruby":"フェイトブレイカー"}]},
+          {"segments":[{"text":"災厄を告げる者","ruby":"ハービンジャー"}]},
+          {"segments":[{"text":"千年先を視る者","ruby":"ミレニアルサイト"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"伝説の均衡者","ruby":"レジェンドバランサー"}]},
+          {"segments":[{"text":"万能の超越者","ruby":"パーフェクトワン"}]},
+          {"segments":[{"text":"災厄と祝福の子","ruby":"カオスチャイルド"}]},
+          {"segments":[{"text":"理を外れし者","ruby":"アノマリー"}]}
+        ]
+      }
+    },
+    "5": {
+      "prefix": {
+        "STR": [
+          {"segments":[{"text":"覇道","ruby":"コンクエスト"},{"text":"を征く"}]},
+          {"segments":[{"text":"剛王","ruby":"マイティキング"},{"text":"たる"}]},
+          {"segments":[{"text":"武威","ruby":"マーシャル"},{"text":"の"}]},
+          {"segments":[{"text":"力","ruby":"パワー"},{"text":"を統べる"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"不壊","ruby":"アンブレイカブル"},{"text":"を誓う"}]},
+          {"segments":[{"text":"城塞王","ruby":"フォートキング"},{"text":"たる"}]},
+          {"segments":[{"text":"庇護","ruby":"ガーディアン"},{"text":"の"}]},
+          {"segments":[{"text":"生命","ruby":"ライフ"},{"text":"を統べる"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"神速","ruby":"ハイスピード"},{"text":"を征く"}]},
+          {"segments":[{"text":"疾風王","ruby":"ゲイルキング"},{"text":"たる"}]},
+          {"segments":[{"text":"雷光","ruby":"ボルト"},{"text":"の"}]},
+          {"segments":[{"text":"風","ruby":"ウィンド"},{"text":"を統べる"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"真理","ruby":"トゥルース"},{"text":"を征く"}]},
+          {"segments":[{"text":"賢君","ruby":"セージキング"},{"text":"たる"}]},
+          {"segments":[{"text":"秘奥","ruby":"マギア"},{"text":"の"}]},
+          {"segments":[{"text":"知恵","ruby":"ウィズダム"},{"text":"を統べる"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"天眼","ruby":"ディヴァインアイ"},{"text":"を征く"}]},
+          {"segments":[{"text":"百獣を狩る","ruby":"ビーストハント"}]},
+          {"segments":[{"text":"直感","ruby":"インスティンクト"},{"text":"の"}]},
+          {"segments":[{"text":"気配","ruby":"プレゼンス"},{"text":"を統べる"}]}
+        ]
+      },
+      "core": {
+        "STR": [
+          {"segments":[{"text":"闘王","ruby":"グラディエーターキング"}]},
+          {"segments":[{"text":"剛腕の覇王","ruby":"オーバーロード"}]},
+          {"segments":[{"text":"戦場の支配者","ruby":"ウォーロード"}]},
+          {"segments":[{"text":"暴虐の帝","ruby":"タイラント"}]}
+        ],
+        "VIT": [
+          {"segments":[{"text":"守護王","ruby":"ガーディアンキング"}]},
+          {"segments":[{"text":"不落の帝","ruby":"ランパートエンペラー"}]},
+          {"segments":[{"text":"大地の支配者","ruby":"アースルーラー"}]},
+          {"segments":[{"text":"不死の王","ruby":"ノーライフキング"}]}
+        ],
+        "AGI": [
+          {"segments":[{"text":"疾走王","ruby":"スピードキング"}]},
+          {"segments":[{"text":"風の帝","ruby":"ウィンドエンペラー"}]},
+          {"segments":[{"text":"雷の支配者","ruby":"サンダールーラー"}]},
+          {"segments":[{"text":"瞬刻の覇王","ruby":"インスタントロード"}]}
+        ],
+        "INT": [
+          {"segments":[{"text":"魔導王","ruby":"マギキング"}]},
+          {"segments":[{"text":"叡智の帝","ruby":"ワイズエンペラー"}]},
+          {"segments":[{"text":"魔の支配者","ruby":"アークルーラー"}]},
+          {"segments":[{"text":"禁忌の覇王","ruby":"フォービドゥンロード"}]}
+        ],
+        "SEN": [
+          {"segments":[{"text":"狩猟の帝","ruby":"ハントエンペラー"}]},
+          {"segments":[{"text":"森羅の王","ruby":"ナチュラルキング"}]},
+          {"segments":[{"text":"千眼の支配者","ruby":"サウザンドアイズ"}]},
+          {"segments":[{"text":"静寂の王","ruby":"サイレントキング"}]}
+        ],
+        "STR_VIT": [
+          {"segments":[{"text":"重騎士王","ruby":"ヘヴィキング"}]},
+          {"segments":[{"text":"狂戦の帝","ruby":"バーサークエンペラー"}]},
+          {"segments":[{"text":"不沈の覇王","ruby":"アンシンカブルロード"}]},
+          {"segments":[{"text":"鋼の暴君","ruby":"スティールタイラント"}]}
+        ],
+        "STR_AGI": [
+          {"segments":[{"text":"剣王","ruby":"ソードキング"}]},
+          {"segments":[{"text":"閃光の帝","ruby":"フラッシュエンペラー"}]},
+          {"segments":[{"text":"剣の支配者","ruby":"ブレードルーラー"}]},
+          {"segments":[{"text":"嵐の覇王","ruby":"テンペストロード"}]}
+        ],
+        "STR_INT": [
+          {"segments":[{"text":"魔剣王","ruby":"ルーンキング"}]},
+          {"segments":[{"text":"軍略の帝","ruby":"ストラテジーエンペラー"}]},
+          {"segments":[{"text":"戦場を統べる賢王","ruby":"ウォーセージ"}]},
+          {"segments":[{"text":"魔と剣の覇王","ruby":"スペルソードロード"}]}
+        ],
+        "STR_SEN": [
+          {"segments":[{"text":"拳王","ruby":"フィストキング"}]},
+          {"segments":[{"text":"獣の帝","ruby":"ビーストエンペラー"}]},
+          {"segments":[{"text":"狼の覇王","ruby":"ウルフオーバーロード"}]},
+          {"segments":[{"text":"闘気の支配者","ruby":"オーラルーラー"}]}
+        ],
+        "VIT_AGI": [
+          {"segments":[{"text":"放浪王","ruby":"ワンダラーキング"}]},
+          {"segments":[{"text":"大陸の踏破帝","ruby":"コンティネンタルエンペラー"}]},
+          {"segments":[{"text":"駿馬の覇王","ruby":"スティードロード"}]},
+          {"segments":[{"text":"果てなき道の支配者","ruby":"ロードルーラー"}]}
+        ],
+        "VIT_INT": [
+          {"segments":[{"text":"聖王","ruby":"ホーリーキング"}]},
+          {"segments":[{"text":"不老の帝","ruby":"エイジレスエンペラー"}]},
+          {"segments":[{"text":"封印の支配者","ruby":"シールルーラー"}]},
+          {"segments":[{"text":"錬金の覇王","ruby":"アルケミーロード"}]}
+        ],
+        "VIT_SEN": [
+          {"segments":[{"text":"仙王","ruby":"ハーミットキング"}]},
+          {"segments":[{"text":"悟りの帝","ruby":"エンライテンドエンペラー"}]},
+          {"segments":[{"text":"霊峰の覇王","ruby":"サミットロード"}]},
+          {"segments":[{"text":"静謐の支配者","ruby":"トランキルルーラー"}]}
+        ],
+        "AGI_INT": [
+          {"segments":[{"text":"幻王","ruby":"ファントムキング"}]},
+          {"segments":[{"text":"策謀の帝","ruby":"スキームエンペラー"}]},
+          {"segments":[{"text":"千の顔の支配者","ruby":"サウザンドフェイス"}]},
+          {"segments":[{"text":"時の奇術王","ruby":"クロノトリッカー"}]}
+        ],
+        "AGI_SEN": [
+          {"segments":[{"text":"狙撃王","ruby":"スナイパーキング"}]},
+          {"segments":[{"text":"天弓の帝","ruby":"スカイボウエンペラー"}]},
+          {"segments":[{"text":"暗殺者の覇王","ruby":"アサシンロード"}]},
+          {"segments":[{"text":"見えざる支配者","ruby":"インビジブルルーラー"}]}
+        ],
+        "INT_SEN": [
+          {"segments":[{"text":"予言王","ruby":"オラクルキング"}]},
+          {"segments":[{"text":"星の帝","ruby":"スターエンペラー"}]},
+          {"segments":[{"text":"運命の支配者","ruby":"フェイトルーラー"}]},
+          {"segments":[{"text":"夢幻の覇王","ruby":"ドリームロード"}]}
+        ],
+        "BALANCED": [
+          {"segments":[{"text":"均衡の帝","ruby":"バランスエンペラー"}]},
+          {"segments":[{"text":"万能の覇王","ruby":"オムニロード"}]},
+          {"segments":[{"text":"万象の支配者","ruby":"ユニバーサルルーラー"}]},
+          {"segments":[{"text":"混沌の王","ruby":"カオスキング"}]}
+        ]
+      }
+    }
+  }
+}
