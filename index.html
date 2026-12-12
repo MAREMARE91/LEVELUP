@@ -127,6 +127,24 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
 .daysum span{padding:3px 10px;border-radius:12px;background:light-dark(#fff1e6,#3a2412);font-size:13px;font-weight:700}
 .daysum span.win{background:light-dark(#e3f5ea,#123a24);color:#1a8f4c}
 .calday h3 small{color:var(--sub);font-size:13px}
+/* ステータス */
+.stats{border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.stats h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pts{font-size:14px;font-weight:700;color:var(--sub)}
+.pts b{font-size:22px;color:var(--accent)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.st:last-of-type{border-bottom:0}
+.st .nm{font-weight:800;font-size:15px;letter-spacing:.02em}
+.st .nm small{display:block;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:0}
+.st .val{min-width:64px;text-align:right;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.st .val small{font-size:14px;color:var(--accent)}
+.st button{width:44px;height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:800}
+.st button:disabled{opacity:.3}
+.stbtns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}
+.stbtns button{min-height:48px;border-radius:14px;font:inherit;font-weight:800;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.stbtns .ok{border:0;background:var(--accent);color:#fff}
+.stbtns button:disabled{opacity:.35}
+.ptbadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;vertical-align:middle}
 /* 今日の記録 */
 ul.logs{list-style:none;margin:0;padding:0}
 ul.logs li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -147,11 +165,21 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     <p class="lv"><b id="lv">Lv1</b><span id="next">あと291XP</span></p>
     <div class="bar" role="progressbar" aria-label="次のレベルまで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lvbar"></i></div>
     <div class="meta"><span id="total">合計 0XP</span><span>次のレベルまで</span></div>
+    <p class="hint" style="margin:6px 0 0;color:inherit" hidden id="pt-note">振れるポイントがあります<span class="ptbadge" id="pt-badge"></span></p>
     <div class="today">
       <div class="meta"><span>今日の目標（仮）</span><span id="todayTxt">0／100XP</span></div>
       <div class="bar" role="progressbar" aria-label="今日の目標まで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="todaybar"></i></div>
     </div>
   </header>
+
+  <section class="box" aria-labelledby="h-stat">
+    <div class="stats">
+      <h2 id="h-stat">ステータス <span class="pts">振れるポイント <b id="pt-left">0</b></span></h2>
+      <div id="stats"></div>
+      <div class="stbtns"><button type="button" id="st-reset" disabled>取り消し</button><button type="button" class="ok" id="st-ok" disabled>確定</button></div>
+      <p class="hint" id="st-msg">レベルが1上がるごとに5ポイントもらえます。＋／−で仮に振ってから「確定」で保存します。確定したポイントは戻せません。</p>
+    </div>
+  </section>
 
   <section class="box" aria-label="今日のクエストと前回の記録">
     <div class="slides" id="slides">
@@ -213,7 +241,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.6.1', step: 5, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.7.0', step: 16, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -256,7 +284,21 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   if (saved && Array.isArray(saved.logs)) {
     for (const l of saved.logs) if (l && l.exerciseId && Number.isFinite(l.at)) logs.push(l);
   }
-  const saveAll = () => store.save({ v: 1, logs });
+  // ステータス：レベルが1上がるごとに5ポイント。振った数だけを保存し、残りは毎回計算する
+  const STATS = [
+    { key: 'STR', name: 'STRENGTH', ja: 'ちから' },
+    { key: 'VIT', name: 'VITALITY', ja: 'たいりょく' },
+    { key: 'AGI', name: 'AGILITY', ja: 'すばやさ' },
+    { key: 'INT', name: 'INTELLIGENCE', ja: 'かしこさ' },
+    { key: 'SEN', name: 'SENSE', ja: 'かんかく' }
+  ];
+  const POINTS_PER_LV = 5;
+  const status = {};
+  for (const st of STATS) {
+    const v = saved && saved.status ? Math.floor(Number(saved.status[st.key])) : 0;
+    status[st.key] = Number.isFinite(v) && v > 0 ? v : 0;
+  }
+  const saveAll = () => store.save({ v: 1, logs, status });
 
   // ---- レベルの上がり方 ----
   // 次のレベルまでに必要なXP。毎日クエストをクリアする人が、初日にLv2、Lv40に約4か月半、Lv100に約1年で届く
@@ -301,9 +343,77 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     drawQuests(c.today.questLv, c.today.logs);
     drawPrev();
     drawCal(c.days);
-    if (lastLv !== null && st.lv > lastLv) showToast('レベルアップ！ Lv' + st.lv + 'になりました');
+    curLv = st.lv;
+    drawStats();
+    if (lastLv !== null && st.lv > lastLv) showToast('レベルアップ！ Lv' + st.lv + 'になりました　+' + (st.lv - lastLv) * POINTS_PER_LV + 'ポイント');
     lastLv = st.lv;
   }
+
+  // ---- ステータスの割り振り ----
+  // サーバーはないので、ここでの「API」はアプリの中の関数。数を確かめてから iPhone の中に保存する
+  let curLv = 1;
+  const pending = {}; // 確定前の仮の振り分け
+  for (const st of STATS) pending[st.key] = 0;
+  const statsApi = {
+    earned: lv => (lv - 1) * POINTS_PER_LV,                       // これまでにもらったポイント
+    spent: () => STATS.reduce((a, st) => a + status[st.key], 0), // 確定して振ったポイント
+    available: lv => Math.max(0, statsApi.earned(lv) - statsApi.spent()),
+    get: () => ({ ...status }),
+    // add = { STR: 2, VIT: 3 } のような形。0未満や、残りより多い数は受け付けない
+    allocate(add, lv) {
+      let sum = 0;
+      for (const st of STATS) {
+        const n = add[st.key] || 0;
+        if (!Number.isInteger(n) || n < 0) return { ok: false, reason: 'bad' };
+        sum += n;
+      }
+      if (sum === 0) return { ok: false, reason: 'empty' };
+      if (sum > statsApi.available(lv)) return { ok: false, reason: 'over' };
+      const before = { ...status };
+      for (const st of STATS) status[st.key] += add[st.key] || 0;
+      if (!saveAll()) { Object.assign(status, before); return { ok: false, reason: 'save' }; }
+      return { ok: true, status: { ...status } };
+    }
+  };
+  const pendingSum = () => STATS.reduce((a, st) => a + pending[st.key], 0);
+  function drawStats() {
+    const left = statsApi.available(curLv) - pendingSum();
+    $('pt-left').textContent = left;
+    const free = statsApi.available(curLv);
+    $('pt-note').hidden = free === 0;
+    $('pt-badge').textContent = free;
+    const box = $('stats');
+    box.textContent = '';
+    for (const st of STATS) {
+      const row = document.createElement('div'); row.className = 'st';
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = st.name;
+      const ja = document.createElement('small'); ja.textContent = st.ja; nm.appendChild(ja);
+      const minus = document.createElement('button');
+      minus.type = 'button'; minus.textContent = '−'; minus.disabled = pending[st.key] === 0;
+      minus.setAttribute('aria-label', st.name + 'を1減らす');
+      minus.addEventListener('click', () => { pending[st.key]--; drawStats(); });
+      const val = document.createElement('div'); val.className = 'val';
+      val.textContent = status[st.key] + pending[st.key];
+      if (pending[st.key]) { const p = document.createElement('small'); p.textContent = ' +' + pending[st.key]; val.appendChild(p); }
+      const plus = document.createElement('button');
+      plus.type = 'button'; plus.textContent = '＋'; plus.disabled = left <= 0;
+      plus.setAttribute('aria-label', st.name + 'を1増やす');
+      plus.addEventListener('click', () => { pending[st.key]++; drawStats(); });
+      row.append(nm, minus, val, plus);
+      box.appendChild(row);
+    }
+    $('st-ok').disabled = pendingSum() === 0;
+    $('st-reset').disabled = pendingSum() === 0;
+  }
+  function clearPending() { for (const st of STATS) pending[st.key] = 0; }
+  $('st-reset').addEventListener('click', () => { clearPending(); drawStats(); });
+  $('st-ok').addEventListener('click', () => {
+    const r = statsApi.allocate({ ...pending }, curLv);
+    if (r.ok) { clearPending(); $('st-msg').textContent = 'ステータスを保存しました。'; }
+    else $('st-msg').textContent = r.reason === 'save' ? TEXT.saveFail : 'ポイントが足りません。もう一度振り直してください。';
+    if (!r.ok) clearPending();
+    drawStats();
+  });
 
   // ---- 種目ボタン ----
   function drawChips() {
