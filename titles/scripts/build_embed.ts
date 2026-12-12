@@ -26,7 +26,9 @@ const STAT_KEYS = ['STR', 'VIT', 'AGI', 'INT', 'SEN'];
 ${js.trim()}
 const PARTS = ${parts};
 const SECRETS = ${secrets};
-return { generate: (input) => generateTitle(input, PARTS, SECRETS), titleLevelOf, tierOf };
+// core: ステータスだけで決まる後半（二つ名の前半はアプリが行動から決める。v0.11.0〜）
+const core = (input) => { const tl = titleLevelOf(input.level); if (tl === null) return null; const c = decideCore(input.stats); return PARTS.tiers[String(tierOf(tl))].core[c.build][c.index].segments.map((x) => ({ ...x })); };
+return { generate: (input) => generateTitle(input, PARTS, SECRETS), core, titleLevelOf, tierOf };
 })();
 `;
 writeFileSync(join(ROOT, 'dist', 'titles_embed.js'), out);
