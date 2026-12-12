@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>レベリング</title>
+<meta name="claude:search" content="運動を記録して経験値をため、レベルを上げていく自分用のフィットネスアプリの最初の画面です。上から、レベルと経験値のバー、その日の4種目の小さな目標（今日のクエスト）、記録の入力、今日の記録が並びます。空色の帯とオレンジのバーを使った、スマホ向けの縦長1ページです。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="レベリング">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4fb3e8">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACeklEQVR42u3dsVHDMBiGYZtjATZgBjoqRghHxRbMwhZUHHeZgIqOOTIGDSVwIXb0f5Kft6LBsqMH2S4U5t3+MEk/deEjEByCQ3AIDsEhOASH4BAcgkOCQ3AIDsEhOASH4BAcgkNwSHA07u3jBg79KqM7H3A0XTP68gFH67tJRz7gKHjO6MUHHDVPoF34gKPs3STfBxyCI2zZ6GLxgKNMRr4POCplhPuAo1hGsg846mXE+oAjQkamDziyZjTKBxxxc5njA47EWQzxAUfo/CX4gCN35sp9wBE9Z7U+4EifrUIfcAiOnv+Iq8aFo4/bf8nocHTzYtn+HODoQ0bJmcDRjYz25wNHTzIanxUcncloeW6zf+NVO3P3t5+xF2LlEByCQyt26SNYq/enh++fHk/5rbvnVyvH6DLqjgDHmDIyfcCRNaNRPuCIm8scH3DI20rDrl6ux7gQK4fgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkOCQ3BoQcPuW1m4byxwz7uVI0LGFLnnHY4IGXyMiWPgPe9wxM3lln14WxEcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHIJD26vRpiZbjKwcZ5Ex2UIyKg5bjOBoMaN8jIPDFiM4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3Cc0Dm+5e3vY25hxHFWjnWv85ijbWHEcW4ra13t8cfZwojjPHMsv+b/HmELIzZo3u0PnrzkbUVwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcGiovgDTsLXcQ4pDXQAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACeklEQVR42u3dsVHDMBiGYZtjATZgBjoqRghHxRbMwhZUHHeZgIqOOTIGDSVwIXb0f5Kft6LBsqMH2S4U5t3+MEk/deEjEByCQ3AIDsEhOASH4BAcgkOCQ3AIDsEhOASH4BAcgkNwSHA07u3jBg79KqM7H3A0XTP68gFH67tJRz7gKHjO6MUHHDVPoF34gKPs3STfBxyCI2zZ6GLxgKNMRr4POCplhPuAo1hGsg846mXE+oAjQkamDziyZjTKBxxxc5njA47EWQzxAUfo/CX4gCN35sp9wBE9Z7U+4EifrUIfcAiOnv+Iq8aFo4/bf8nocHTzYtn+HODoQ0bJmcDRjYz25wNHTzIanxUcncloeW6zf+NVO3P3t5+xF2LlEByCQyt26SNYq/enh++fHk/5rbvnVyvH6DLqjgDHmDIyfcCRNaNRPuCIm8scH3DI20rDrl6ux7gQK4fgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkOCQ3BoQcPuW1m4byxwz7uVI0LGFLnnHY4IGXyMiWPgPe9wxM3lln14WxEcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHIJD26vRpiZbjKwcZ5Ex2UIyKg5bjOBoMaN8jIPDFiM4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3Cc0Dm+5e3vY25hxHFWjnWv85ijbWHEcW4ra13t8cfZwojjPHMsv+b/HmELIzZo3u0PnrzkbUVwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcGiovgDTsLXcQ4pDXQAAAABJRU5ErkJggg==">
+<style>
+/* =========================================================
+   レベリング — FDK方針: HTML1ファイル / 外部依存なし / localStorage
+   ステップ1: ひな形（画面の骨組みとホーム画面追加の準備）
+   ========================================================= */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b1726);
+  --band:light-dark(#4fb3e8,#16557d);
+  --ink:light-dark(#10223a,#e8f1f8);
+  --sub:light-dark(#4a5d75,#a9bccd);
+  --line:light-dark(#d9e6ef,#24384f);
+  --card:light-dark(#ffffff,#112239);
+  --accent:#ff7a1a;
+  --track:light-dark(rgba(16,34,58,.18),rgba(255,255,255,.18));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto}
+
+/* ステータス区画（空色の帯） */
+.status{background:var(--band);color:#10223a;
+  padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) 24px calc(env(safe-area-inset-left) + 20px)}
+:root[data-theme=dark] .status{color:#e8f1f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .status{color:#e8f1f8}}
+.app{font-size:15px;font-weight:700;margin:0 0 14px;opacity:.85}
+.lv{display:flex;align-items:baseline;gap:10px;margin:0}
+.lv b{font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.lv span{font-size:17px;font-weight:600}
+.bar{height:14px;border-radius:7px;background:var(--track);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:7px;transition:width .4s}
+.meta{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.today{margin-top:18px}
+.today .bar{height:10px}
+
+/* 区画 */
+section.box{padding:22px calc(env(safe-area-inset-right) + 20px) 4px calc(env(safe-area-inset-left) + 20px)}
+h2{font-size:19px;margin:0 0 10px}
+.soon{border:2px dashed var(--line);border-radius:14px;padding:16px;color:var(--sub);font-size:15px;margin:0}
+.soon b{color:var(--ink)}
+
+/* 下の小さな設定欄 */
+footer{padding:28px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 20px);
+  color:var(--sub);font-size:13px}
+.check{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--ink);margin:0 0 14px}
+.check .ok{color:#1a8f4c;font-weight:700}
+.check .info{color:var(--accent);font-weight:700}
+/* 今日のクエスト */
+.quest{border:2px solid var(--accent);border-radius:16px;padding:14px 16px 6px;background:var(--card)}
+.quest h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.quest h2 small{font-size:13px;color:var(--sub);font-weight:600}
+.q{padding:8px 0}
+.q .row{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
+.q .row span:last-child{white-space:nowrap}
+.q .bar{height:8px;margin:6px 0 0}
+.q.done .row span:last-child{color:#1a8f4c}
+.qmsg{font-size:14px;color:var(--sub);margin:6px 0 10px}
+.qmsg.win{color:var(--ink);font-weight:800}
+.qtime{display:flex;justify-content:space-between;align-items:baseline;margin:-4px 0 4px;font-size:14px;color:var(--sub)}
+.qtime b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.qtime.soon b{color:var(--accent)}
+.reward{display:inline-block;margin-top:4px;padding:4px 12px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:14px}
+/* 記録フォーム（ステップ2） */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+[hidden]{display:none!important}
+label{display:block;font-size:14px;font-weight:600;color:var(--sub)}
+input{width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px}
+input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.go{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:inherit;font-size:18px;font-weight:800}
+.go:active{transform:scale(.98)}
+.err{color:#d23b2b;font-size:14px;font-weight:600;margin:8px 0 0;min-height:1em}
+/* 今日の記録 */
+ul.logs{list-style:none;margin:0;padding:0}
+ul.logs li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+ul.logs .n{font-weight:700}
+ul.logs .d{font-size:14px;color:var(--sub)}
+ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}.go:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="status" aria-label="ステータス">
+    <p class="app">レベリング</p>
+    <p class="lv"><b id="lv">Lv1</b><span id="next">あと291XP</span></p>
+    <div class="bar" role="progressbar" aria-label="次のレベルまで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lvbar"></i></div>
+    <div class="meta"><span id="total">合計 0XP</span><span>次のレベルまで</span></div>
+    <div class="today">
+      <div class="meta"><span>今日の目標</span><span id="todayTxt">0／100XP</span></div>
+      <div class="bar" role="progressbar" aria-label="今日の目標まで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="todaybar"></i></div>
+    </div>
+  </header>
+
+  <section class="box" aria-labelledby="h-quest">
+    <div class="quest">
+      <h2 id="h-quest">今日のクエスト <small id="q-lv"></small></h2>
+      <p class="qtime" id="q-time"><span>今日の残り時間</span><b id="q-left">--:--:--</b></p>
+      <div id="quests"></div>
+      <p class="qmsg" id="q-msg"></p>
+    </div>
+  </section>
+
+  <section class="box" aria-labelledby="h-rec">
+    <h2 id="h-rec">記録する</h2>
+    <form id="rec" novalidate>
+      <div class="chips" id="chips" role="group" aria-label="種目"></div>
+      <div class="grid">
+        <label data-k="c">距離（km）<input id="f-km" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例 3"></label>
+        <label data-k="s">重量（kg）<input id="f-kg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="自重なら空欄"></label>
+        <label data-k="s">回数<input id="f-reps" type="number" inputmode="numeric" min="0" step="1" placeholder="例 15"></label>
+        <label data-k="s">セット数<input id="f-sets" type="number" inputmode="numeric" min="0" step="1" placeholder="例 3"></label>
+        <label>分数<input id="f-min" type="number" inputmode="decimal" min="0" step="1" placeholder="例 20"></label>
+      </div>
+      <p class="hint" id="f-hint"></p>
+      <button class="go" type="submit">記録する</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="box" aria-labelledby="h-log">
+    <h2 id="h-log">今日の記録</h2>
+    <p class="soon" id="empty"><b>まだ記録はありません。</b>記録すると、ここに並びます。</p>
+    <ul class="logs" id="logs"></ul>
+    <p class="hint">いまは試し版なので、ページを開き直すと記録は消えます（ステップ3で保存できるようにします）。</p>
+  </section>
+
+  <footer>
+    <p class="check" id="mode">確認中…</p>
+    <p>身長・体重・目標の設定、種目の追加、データの書き出しはこの欄に入ります（ステップ8〜10）。いまは身長178cm・体重100kgで仮に入れています。</p>
+    <p id="ver"></p>
+  </footer>
+</main>
+
+<script>
+{
+  // ---- アプリ全体の設定 ----
+  const APP = { name: 'レベリング', version: '0.3.3', step: 2, storageKey: 'leveling.v1' };
+
+  // ---- 設定と種目（ステップ8で種目を追加できるようにする）----
+  // 体重はステップ4の消費カロリー計算で使う。身長はステップ10の目標の確認で使う
+  const settings = { heightCm: 178, bodyWeightKg: 100 };
+  // METs：その種目の強さの目安（じっとしているとき＝1）。たたき台の値で、1週間使ってから調整する
+  // kind: cardio＝距離か分数で記録 / strength＝回数・セット数で記録
+  // minPerKm：分数が空欄のとき、距離から時間を見積もるペース
+  const exercises = [
+    { id: 'run', name: 'ランニング', kind: 'cardio', mets: 8, minPerKm: 6 },
+    { id: 'walk', name: 'ウォーキング', kind: 'cardio', mets: 3.5, minPerKm: 12 },
+    { id: 'squat-bw', name: 'スクワット', kind: 'strength', mets: 5 },
+    { id: 'pushup-bw', name: '腕立て伏せ', kind: 'strength', mets: 3.8 },
+    { id: 'situp-bw', name: '腹筋', kind: 'strength', mets: 3.8 }
+  ];
+  const logs = []; // 今日の記録（ステップ3で保存する）
+  let picked = exercises[0].id;
+
+  // ---- 保存のひな形（ステップ3で本格的に使う）----
+  // 保存できない環境でも画面は動くよう、失敗は握りつぶして既定値を返す
+  const store = {
+    load() {
+      try { return JSON.parse(localStorage.getItem(APP.storageKey)) || null; }
+      catch (e) { return null; }
+    },
+    save(data) {
+      try { localStorage.setItem(APP.storageKey, JSON.stringify(data)); return true; }
+      catch (e) { return false; }
+    }
+  };
+
+  // ---- レベルの上がり方 ----
+  // 次のレベルまでに必要なXP。毎日クエストをクリアする人が、初日にLv2、Lv40に約4か月半、Lv100に約1年で届く
+  // Lv1:291  Lv5:865  Lv10:1646  Lv40:2026  Lv100:2324  Lv250:2667  Lv500:2959  Lv999:3283（Lv1000まで合計約285万XP）
+  // Lv1〜9は軽め、そこから先は最後まで少しずつ重くなる。Lv1000はボディメイク・競技者向けの長い目標
+  const MAX_LV = 1000;
+  const needXp = lv => Math.max(20, Math.round(1165 * Math.pow(lv, 0.15) * Math.min(1, (lv + 2) / 12)));
+  // 合計XPからレベルと、次のレベルまでの残りを出す（ステップ5で使う）
+  function levelFromXp(total) {
+    let lv = 1, used = 0;
+    while (lv < MAX_LV && total >= used + needXp(lv)) { used += needXp(lv); lv++; }
+    const need = lv < MAX_LV ? needXp(lv) : 0;
+    const into = total - used;
+    return { lv, need, left: need ? need - into : 0, pct: need ? Math.floor(into / need * 100) : 100 };
+  }
+
+  // ---- 表示（ステップ5で本物の計算に差し替える）----
+  const $ = id => document.getElementById(id);
+  function render(state) {
+    $('lv').textContent = 'Lv' + state.lv;
+    $('next').textContent = 'あと' + state.need + 'XP';
+    $('total').textContent = '合計 ' + state.total + 'XP';
+    $('todayTxt').textContent = state.today + '／' + state.goal + 'XP';
+    $('lvbar').style.width = state.lvPct + '%';
+    $('todaybar').style.width = state.todayPct + '%';
+  }
+  const lvNow = levelFromXp(0);
+  render({ lv: lvNow.lv, need: lvNow.left, total: 0, today: 0, goal: 100, lvPct: lvNow.pct, todayPct: 0 });
+
+  // ---- 種目ボタン ----
+  function drawChips() {
+    const box = $('chips');
+    box.textContent = '';
+    for (const ex of exercises) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = ex.name;
+      b.setAttribute('aria-pressed', String(ex.id === picked));
+      b.addEventListener('click', () => { picked = ex.id; drawChips(); });
+      box.appendChild(b);
+    }
+    // 選んだ種目に合わせて入力欄を切り替える
+    const kind = exercises.find(x => x.id === picked).kind === 'cardio' ? 'c' : 's';
+    for (const l of document.querySelectorAll('#rec label[data-k]')) l.hidden = l.dataset.k !== kind;
+    $('f-hint').textContent = kind === 'c'
+      ? '距離か分数のどちらかでOKです。分数が空欄なら、距離からペースを見積もります。'
+      : '分数が空欄のときは、1セット3分（休憩込み）として数えます。';
+  }
+  drawChips();
+
+  // ---- 今日の記録の一覧 ----
+  function detail(log) {
+    const parts = [];
+    if (log.km) parts.push(log.km + 'km');
+    if (log.kg) parts.push(log.kg + 'kg');
+    if (log.reps && log.sets) parts.push(log.reps + '回×' + log.sets + 'セット');
+    else if (log.reps) parts.push(log.reps + '回');
+    else if (log.sets) parts.push(log.sets + 'セット');
+    parts.push(log.minutesGiven ? log.minutes + '分' : '約' + log.minutes + '分');
+    return parts.join('　');
+  }
+  function drawLogs() {
+    const ul = $('logs');
+    ul.textContent = '';
+    $('empty').hidden = logs.length > 0;
+    for (const log of logs.slice().reverse()) {
+      const li = document.createElement('li');
+      const left = document.createElement('div');
+      const n = document.createElement('div'); n.className = 'n'; n.textContent = log.name;
+      const d = document.createElement('div'); d.className = 'd'; d.textContent = detail(log);
+      left.append(n, d);
+      const t = document.createElement('span'); t.className = 't';
+      t.textContent = new Date(log.at).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+      li.append(left, t);
+      ul.appendChild(li);
+    }
+  }
+  drawLogs();
+
+  // ---- 今日のクエスト ----
+  // レベル1は「1km・各10回」から始まり、Lv250で「10km・各100回」に届く。できなかった日も罰はない
+  const QUEST_FULL_LV = 250;
+  const QUEST_REWARD_XP = 300; // 4つそろうと確定でもらえる（ステップ4・5で合計XPに入れる）
+  // その日（0:00〜23:59）を「2026-12-12」の形で表す。端末の時刻で数える
+  const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  let shownDay = dayKey(Date.now());
+  function questTargets(lv) {
+    const r = Math.min(1, (lv - 1) / (QUEST_FULL_LV - 1));
+    return {
+      km: Math.round((1 + 9 * r) * 10) / 10,
+      reps: Math.round(10 + 90 * r)
+    };
+  }
+  const QUESTS = [
+    { name: 'ランニングかウォーキング', ids: ['run', 'walk'], unit: 'km' },
+    { name: 'スクワット', ids: ['squat-bw'], unit: '回' },
+    { name: '腕立て伏せ', ids: ['pushup-bw'], unit: '回' },
+    { name: '腹筋', ids: ['situp-bw'], unit: '回' }
+  ];
+  // 記録から、その日の距離（km）と回数を数える。分数だけの有酸素はペースで距離に直す
+  function amount(log, unit) {
+    if (unit === 'km') {
+      if (log.km) return log.km;
+      const ex = exercises.find(x => x.id === log.exerciseId);
+      return ex && ex.minPerKm ? log.minutes / ex.minPerKm : 0;
+    }
+    return log.reps * Math.max(log.sets, 1);
+  }
+  function drawQuests(lv) {
+    const t = questTargets(lv);
+    $('q-lv').textContent = 'Lv' + lv + 'の目標';
+    const box = $('quests');
+    box.textContent = '';
+    let cleared = 0;
+    for (const q of QUESTS) {
+      const goal = q.unit === 'km' ? t.km : t.reps;
+      const today = dayKey(Date.now());
+      const got = logs.filter(l => q.ids.includes(l.exerciseId) && dayKey(l.at) === today).reduce((a, l) => a + amount(l, q.unit), 0);
+      const done = got >= goal;
+      if (done) cleared++;
+      const shown = q.unit === 'km' ? (Math.floor(got * 10) / 10).toFixed(1) : String(Math.floor(got));
+      const div = document.createElement('div');
+      div.className = 'q' + (done ? ' done' : '');
+      const row = document.createElement('div'); row.className = 'row';
+      const a = document.createElement('span'); a.textContent = q.name;
+      const b = document.createElement('span'); b.textContent = (done ? '達成 ' : '') + shown + '／' + goal + q.unit;
+      row.append(a, b);
+      const bar = document.createElement('div'); bar.className = 'bar';
+      const fill = document.createElement('i'); fill.style.width = Math.min(100, got / goal * 100) + '%';
+      bar.appendChild(fill);
+      div.append(row, bar);
+      box.appendChild(div);
+    }
+    const msg = $('q-msg');
+    msg.className = 'qmsg' + (cleared === QUESTS.length ? ' win' : '');
+    msg.textContent = '';
+    if (cleared === QUESTS.length) {
+      msg.append('今日のクエスト達成！よく動きました。');
+      const r = document.createElement('span'); r.className = 'reward'; r.textContent = 'クリア報酬 +' + QUEST_REWARD_XP + 'XP';
+      msg.append(document.createElement('br'), r);
+    } else msg.textContent = cleared > 0
+        ? 'あと' + (QUESTS.length - cleared) + 'つ。できる分だけで大丈夫です。'
+        : 'レベルが上がると少しずつ増えて、いつか10km・各100回に届きます。';
+  }
+  const currentLv = () => 1; // ステップ5で合計XPから計算する
+  drawQuests(currentLv());
+
+  // ---- 残り時間のカウントダウン（その日の23:59:59まで）----
+  // 時間切れでも罰はなし。0:00になったら新しいクエストに切り替わる
+  function tick() {
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const sec = Math.max(0, Math.floor((end - now) / 1000));
+    const p2 = n => String(n).padStart(2, '0');
+    $('q-left').textContent = p2(Math.floor(sec / 3600)) + ':' + p2(Math.floor(sec / 60) % 60) + ':' + p2(sec % 60);
+    $('q-time').className = 'qtime' + (sec < 3600 ? ' soon' : '');
+    const k = dayKey(now);
+    if (k !== shownDay) { shownDay = k; drawQuests(currentLv()); } // 日付が変わったら新しいクエスト
+  }
+  tick();
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+  // ---- 記録する ----
+  const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) && v > 0 ? v : 0; };
+  $('rec').addEventListener('submit', e => {
+    e.preventDefault();
+    const ex = exercises.find(x => x.id === picked);
+    const cardio = ex.kind === 'cardio';
+    const km = cardio ? num('f-km') : 0, min = num('f-min');
+    const kg = cardio ? 0 : num('f-kg'), reps = cardio ? 0 : Math.round(num('f-reps')), sets = cardio ? 0 : Math.round(num('f-sets'));
+    if (cardio && !km && !min) { $('err').textContent = '距離か分数を入れてください。'; return; }
+    if (!cardio && !reps && !sets && !min) { $('err').textContent = '回数・セット数・分数のどれかを入れてください。'; return; }
+    $('err').textContent = '';
+    logs.push({
+      id: Date.now().toString(36),
+      exerciseId: ex.id, name: ex.name, mets: ex.mets,
+      km, kg, reps, sets,
+      // 分数が空欄なら、有酸素は距離×ペース、筋トレは1セット3分で見積もる
+      minutes: min || (cardio ? Math.round(km * ex.minPerKm) : Math.max(sets, 1) * 3),
+      minutesGiven: !!min,
+      at: Date.now()
+    });
+    drawLogs();
+    drawQuests(currentLv());
+    for (const id of ['f-km', 'f-kg', 'f-reps', 'f-sets', 'f-min']) $(id).value = '';
+  });
+
+  // ---- ステップ1の確認：ホーム画面から開いているか ----
+  const standalone = window.navigator.standalone === true ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  let canSave = false; // 記録用のキーは触らず、別のキーで保存できるか試す
+  try { localStorage.setItem('leveling.ping', '1'); canSave = localStorage.getItem('leveling.ping') === '1'; localStorage.removeItem('leveling.ping'); } catch (e) {}
+  $('mode').innerHTML = standalone
+    ? '<span class="ok">ホーム画面から開いています。</span>ステップ1の確認はOKです。'
+    : '<span class="info">Safariで開いています。</span>共有ボタン →「ホーム画面に追加」で、アプリのように使えます。';
+  if (!canSave) $('mode').innerHTML += '<br>この開き方では記録を保存できないようです（ステップ3で対応します）。';
+  $('ver').textContent = APP.name + ' v' + APP.version + '（ステップ' + APP.step + '）';
+}
+</script>
+</body>
+</html>
