@@ -145,6 +145,16 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
 .stbtns .ok{border:0;background:var(--accent);color:#fff}
 .stbtns button:disabled{opacity:.35}
 .ptbadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;vertical-align:middle}
+/* きつさと、記録前の経験値の見込み */
+.diff{display:flex;align-items:center;gap:6px;margin:14px 0 0;flex-wrap:wrap}
+.diff>span{font-size:14px;font-weight:600;color:var(--sub);margin-right:4px}
+.diff button{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.diff button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.preview{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#fff1e6,#3a2412);font-size:14px}
+.preview b{font-size:18px;color:var(--accent)}
+.preview .pr{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:12px}
+.d .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;border:1px solid var(--line);font-size:11px;font-weight:700}
+.d .tag.pr{background:var(--accent);border-color:var(--accent);color:#fff}
 /* 今日の記録 */
 ul.logs{list-style:none;margin:0;padding:0}
 ul.logs li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -215,10 +225,13 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
         <label data-k="c">距離（km）<input id="f-km" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例 3"></label>
         <label data-k="s">重量（kg）<input id="f-kg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="自重なら空欄"></label>
         <label data-k="s">セット数<input id="f-sets" type="number" inputmode="numeric" min="1" max="10" step="1" value="1"></label>
-        <label data-k="c">分数<input id="f-min" type="number" inputmode="decimal" min="0" step="1" placeholder="例 20"></label>
+        <label data-k="t" style="grid-column:1/-1">内容（なくてもOK）<input id="f-what" type="text" maxlength="30" placeholder="例 英単語、資料づくり"></label>
+        <label data-k="c t">分数<input id="f-min" type="number" inputmode="decimal" min="0" step="1" placeholder="例 20"></label>
         <div class="reps" id="f-reps" data-k="s" role="group" aria-label="セットごとの回数"></div>
       </div>
       <p class="hint" id="f-hint"></p>
+      <div class="diff" id="diff" role="group" aria-label="きつさ"><span>きつさ</span><button type="button" data-d="1">Easy</button><button type="button" data-d="2">Normal</button><button type="button" data-d="3">Hard</button></div>
+      <p class="preview" id="preview" aria-live="polite"></p>
       <button class="go" type="submit">記録する</button>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -241,7 +254,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.7.1', step: 16, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.8.0', step: 16, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -262,7 +275,10 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     { id: 'walk', name: 'ウォーキング', kind: 'cardio', mets: 3.5, minPerKm: 12 },
     { id: 'squat-bw', name: 'スクワット', kind: 'strength', mets: 5 },
     { id: 'pushup-bw', name: '腕立て伏せ', kind: 'strength', mets: 3.8 },
-    { id: 'situp-bw', name: '腹筋', kind: 'strength', mets: 3.8 }
+    { id: 'situp-bw', name: '腹筋', kind: 'strength', mets: 3.8 },
+    // 勉強と作業は分数で記録する。METsは座って勉強≒1.5、軽い作業≒2.0の目安
+    { id: 'study', name: '勉強', kind: 'time', mets: 1.5 },
+    { id: 'other', name: 'その他の作業', kind: 'time', mets: 2.0 }
   ];
   const logs = []; // これまでの全部の記録。画面の「今日の記録」には今日の分だけ出す
   let picked = exercises[0].id;
@@ -320,7 +336,16 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   // 表示は render() でまとめて書きかえる。数字は毎回、保存した記録から計算し直す（下の calc()）
   const DAY_FIRST_XP = 30;   // その日の最初の記録で +30
   const DAILY_GOAL_XP = 100; // 今日の目標（仮）。ステップ12で身長・体重・目標から出す
-  const logXp = log => Math.max(0, Math.round((log.mets || 0) * (log.minutes || 0)));
+  // 1つの記録の経験値 ＝ METs×分 × きつさ × 連続ボーナス ＋ 自己ベスト20
+  const DIFF = { 1: { name: 'Easy', mult: 0.8 }, 2: { name: 'Normal', mult: 1.0 }, 3: { name: 'Hard', mult: 1.3 } };
+  const PR_BONUS = 20;
+  const streakMult = days => 1 + Math.min(days * 0.02, 0.5); // 前の日まで続いた日数×2%、最大+50%
+  const diffOf = log => DIFF[log.difficulty] ? log.difficulty : 2; // v0.7までの記録は Normal
+  const logXp = (log, streakDays) => Math.max(0, Math.round((log.mets || 0) * (log.minutes || 0) * DIFF[diffOf(log)].mult * streakMult(streakDays || 0)) + (log.isPr ? PR_BONUS : 0));
+  let xpById = new Map(); // calc() が入れる、記録ごとの経験値
+  let diffPicked = null;  // 押して選んだきつさ。null なら前の記録から自動で選ぶ
+  let formReady = false;  // 記録フォームのしくみが用意できたら true
+  let streakBefore = 0;
   let lastLv = null;
   function showToast(text) {
     const t = $('toast');
@@ -331,10 +356,12 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   }
   function render() {
     const c = calc();
+    xpById = c.xpById;
+    drawLogs();
     const st = levelFromXp(c.total);
     $('lv').textContent = 'Lv' + st.lv;
     $('next').textContent = st.need ? 'あと' + st.left + 'XP' : '最大レベル';
-    $('total').textContent = '合計 ' + c.total.toLocaleString('ja-JP') + 'XP';
+    $('total').textContent = '合計 ' + c.total.toLocaleString('ja-JP') + 'XP' + (c.streak ? '　連続 ' + c.streak + '日' : '');
     $('todayTxt').textContent = c.today.xp + '／' + DAILY_GOAL_XP + 'XP';
     $('lvbar').style.width = st.pct + '%';
     $('lvbar').parentNode.setAttribute('aria-valuenow', String(st.pct));
@@ -345,6 +372,8 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     drawPrev();
     drawCal(c.days);
     curLv = st.lv;
+    streakBefore = c.streakBefore;
+    if (formReady) { streakToday = streakBefore; updatePreview(); }
     drawStats();
     if (lastLv !== null && st.lv > lastLv) showToast('レベルアップ！ Lv' + st.lv + 'になりました　+' + (st.lv - lastLv) * POINTS_PER_LV + 'ポイント');
     lastLv = st.lv;
@@ -426,15 +455,17 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       b.className = 'chip';
       b.textContent = ex.name;
       b.setAttribute('aria-pressed', String(ex.id === picked));
-      b.addEventListener('click', () => { picked = ex.id; drawChips(); });
+      b.addEventListener('click', () => { picked = ex.id; diffPicked = null; drawChips(); });
       box.appendChild(b);
     }
     // 選んだ種目に合わせて入力欄を切り替える
-    const kind = exercises.find(x => x.id === picked).kind === 'cardio' ? 'c' : 's';
-    for (const l of document.querySelectorAll('#rec [data-k]')) l.hidden = l.dataset.k !== kind;
+    const kind = { cardio: 'c', strength: 's', time: 't' }[exercises.find(x => x.id === picked).kind];
+    for (const l of document.querySelectorAll('#rec [data-k]')) l.hidden = !l.dataset.k.split(' ').includes(kind);
     $('f-hint').textContent = kind === 'c'
       ? '距離か分数のどちらかでOKです。分数が空欄なら、距離からペースを見積もります。'
-      : '回数はセットごとに入れます。時間は1セット3分（休憩込み）として数えます。';
+      : kind === 's' ? '回数はセットごとに入れます。時間は1セット3分（休憩込み）として数えます。'
+      : '何分やったかを入れます。内容を書くと、同じ内容どうしで自己ベストをくらべます。';
+    if (formReady) updatePreview();
   }
   // セット数に合わせて「1セット目」「2セット目」…の回数欄を並べる。入れかけの数字は残す
   const MAX_SETS = 10;
@@ -465,6 +496,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   const todayLogs = () => { const k = dayKey(Date.now()); return logs.filter(l => dayKey(l.at) === k); };
   function detail(log) {
     const parts = [];
+    if (log.what) parts.push(log.what);
     if (log.km) parts.push(log.km + 'km');
     if (log.kg) parts.push(log.kg + 'kg');
     if (Array.isArray(log.repsBySet)) parts.push(log.repsBySet.length > 1 ? log.repsBySet.join('・') + '回（' + log.repsBySet.length + 'セット）' : log.repsBySet[0] + '回');
@@ -475,8 +507,11 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     return parts.join('　');
   }
   function addXpTag(el, log) {
-    const x = document.createElement('span'); x.className = 'xp'; x.textContent = '　+' + logXp(log) + 'XP';
+    const x = document.createElement('span'); x.className = 'xp';
+    x.textContent = '　+' + (xpById.has(log.id) ? xpById.get(log.id) : logXp(log, 0)) + 'XP';
     el.appendChild(x);
+    if (log.difficulty) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = DIFF[diffOf(log)].name; el.appendChild(t); }
+    if (log.isPr) { const t = document.createElement('span'); t.className = 'tag pr'; t.textContent = '自己ベスト'; el.appendChild(t); }
   }
   function drawLogs() {
     const list = todayLogs();
@@ -657,18 +692,26 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       byDay.get(k).push(l);
     }
     const todayK = dayKey(Date.now());
+    // 連続：その日の前の日から、記録が続いている日数
+    const prevKey = k => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d - 1).getTime()); };
+    const runBefore = k => { let n = 0, p = prevKey(k); while (byDay.has(p)) { n++; p = prevKey(p); } return n; };
+    const xpById = new Map();
     let total = 0, today = null;
     const days = new Map(); // 日ごとの { xp, cleared, logs }。カレンダーで使う
     for (const [k, dayLogs] of byDay) {
       const lv = levelFromXp(total).lv;
-      let xp = DAY_FIRST_XP + dayLogs.reduce((a, l) => a + logXp(l), 0);
+      const sb = runBefore(k);
+      let xp = DAY_FIRST_XP;
+      for (const l of dayLogs) { const x = logXp(l, sb); xpById.set(l.id, x); xp += x; }
       if (questProgress(lv, dayLogs).every(p => p.done)) xp += QUEST_REWARD_XP;
       total += xp;
       days.set(k, { xp, cleared: xp >= QUEST_REWARD_XP && questProgress(lv, dayLogs).every(p => p.done), logs: dayLogs });
       if (k === todayK) today = { xp, questLv: lv, logs: dayLogs };
     }
     if (!today) today = { xp: 0, questLv: levelFromXp(total).lv, logs: [] };
-    return { total, today, days };
+    const streakBefore = runBefore(todayK);
+    const streak = byDay.has(todayK) ? streakBefore + 1 : streakBefore; // 今日まだでも、昨日まで続いていれば連続のまま
+    return { total, today, days, xpById, streak, streakBefore };
   }
   function drawQuests(lv, dayLogs) {
     $('q-lv').textContent = 'Lv' + lv + 'の目標';
@@ -726,32 +769,86 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 
   // ---- 記録する ----
   const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) && v > 0 ? v : 0; };
-  $('rec').addEventListener('submit', e => {
-    e.preventDefault();
+  let streakToday = streakBefore; // 今日の記録にかかる連続日数（render() が入れる）
+  // 入力欄から記録を1つ組み立てる。足りなければ err を返す
+  function readForm() {
     const ex = exercises.find(x => x.id === picked);
-    const cardio = ex.kind === 'cardio';
-    const km = cardio ? num('f-km') : 0, min = num('f-min');
-    const kg = cardio ? 0 : num('f-kg');
+    const cardio = ex.kind === 'cardio', time = ex.kind === 'time', strength = ex.kind === 'strength';
+    const min = num('f-min');
+    const km = cardio ? num('f-km') : 0;
+    const kg = strength ? num('f-kg') : 0;
     // 筋トレはセットごとの回数。空欄のセットは数えない
-    const repsBySet = cardio ? [] : [...document.querySelectorAll('.f-rep')].map(i => Math.round(parseFloat(i.value) || 0)).filter(r => r > 0);
+    const repsBySet = strength ? [...document.querySelectorAll('.f-rep')].map(i => Math.round(parseFloat(i.value) || 0)).filter(r => r > 0) : [];
     const reps = repsBySet.reduce((a, r) => a + r, 0), sets = repsBySet.length;
-    if (cardio && !km && !min) { $('err').textContent = '距離か分数を入れてください。'; return; }
-    if (!cardio && !sets) { $('err').textContent = '1セット目の回数を入れてください。'; return; }
-    $('err').textContent = '';
-    logs.push({
+    if (cardio && !km && !min) return { err: '距離か分数を入れてください。' };
+    if (strength && !sets) return { err: '1セット目の回数を入れてください。' };
+    if (time && !min) return { err: '何分やったかを入れてください。' };
+    const what = time ? $('f-what').value.trim().slice(0, 30) : '';
+    return { log: {
       id: Date.now().toString(36),
       exerciseId: ex.id, name: ex.name, mets: ex.mets,
-      km, kg, reps, sets, ...(cardio ? {} : { repsBySet }),
+      km, kg, reps, sets, ...(strength ? { repsBySet } : {}), ...(what ? { what } : {}),
       // 分数が空欄なら、有酸素は距離×ペース、筋トレは1セット3分で見積もる
-      minutes: cardio ? (min || Math.round(km * ex.minPerKm)) : sets * 3,
-      minutesGiven: cardio && !!min,
+      minutes: cardio ? (min || Math.round(km * ex.minPerKm)) : strength ? sets * 3 : min,
+      minutesGiven: !strength && !!min,
       at: Date.now()
-    });
+    } };
+  }
+  // 自己ベストをくらべる量：重さありの筋トレは重量×回数、自重は回数、有酸素は距離、勉強と作業は分数
+  function volume(log) {
+    const ex = exercises.find(x => x.id === log.exerciseId);
+    if (!ex) return 0;
+    if (ex.kind === 'strength') return (log.kg > 0 ? log.kg : 1) * amount(log, '回');
+    if (ex.kind === 'cardio') return amount(log, 'km');
+    return log.minutes || 0;
+  }
+  const sameKind = (a, b) => a.exerciseId === b.exerciseId && (a.kg > 0) === (b.kg > 0) && (a.what || '') === (b.what || '');
+  // 前の記録とくらべて、きつさを自動で選ぶ。自己ベストなら Hard、ふだんの7割未満なら Easy、ほかは Normal
+  function autoDifficulty(cand) {
+    const past = logs.filter(l => sameKind(l, cand));
+    if (!past.length) return { d: 2, pr: false };
+    const v = volume(cand), vols = past.map(volume);
+    const max = Math.max(...vols), avg = vols.reduce((a, x) => a + x, 0) / vols.length;
+    if (v > max) return { d: 3, pr: true };
+    if (v < avg * 0.7) return { d: 1, pr: false };
+    return { d: 2, pr: false };
+  }
+  function drawDiff(d) {
+    for (const b of $('diff').querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.d) === d));
+  }
+  function updatePreview() {
+    const r = readForm();
+    const box = $('preview');
+    box.textContent = '';
+    if (!r.log) { drawDiff(diffPicked || 2); box.textContent = '入力すると、もらえる経験値の見込みがここに出ます。'; return; }
+    const auto = autoDifficulty(r.log);
+    const d = diffPicked || auto.d;
+    drawDiff(d);
+    const xp = logXp({ ...r.log, difficulty: d, isPr: auto.pr }, streakToday);
+    box.append('この記録で ');
+    const b = document.createElement('b'); b.textContent = '+' + xp + 'XP'; box.appendChild(b);
+    if (auto.pr) { const t = document.createElement('span'); t.className = 'pr'; t.textContent = '自己ベスト +' + PR_BONUS; box.appendChild(t); }
+    const notes = [DIFF[d].name + ' ×' + DIFF[d].mult];
+    if (streakToday) notes.push('連続' + streakToday + '日 ×' + streakMult(streakToday).toFixed(2));
+    box.append(document.createElement('br'), notes.join('・') + (diffPicked ? '' : '（きつさは前の記録から自動で選びました。押すと変えられます）'));
+  }
+  for (const b of $('diff').querySelectorAll('button')) b.addEventListener('click', () => { diffPicked = Number(b.dataset.d); updatePreview(); });
+  $('rec').addEventListener('input', updatePreview);
+  formReady = true;
+  updatePreview();
+  $('rec').addEventListener('submit', e => {
+    e.preventDefault();
+    const r = readForm();
+    if (!r.log) { $('err').textContent = r.err; return; }
+    const auto = autoDifficulty(r.log);
+    r.log.difficulty = diffPicked || auto.d;
+    r.log.isPr = auto.pr;
+    logs.push(r.log);
     $('err').textContent = saveAll() ? '' : TEXT.saveFail;
-    drawLogs();
-    render();
-    for (const id of ['f-km', 'f-kg', 'f-min']) $(id).value = '';
+    diffPicked = null;
+    for (const id of ['f-km', 'f-kg', 'f-min', 'f-what']) $(id).value = '';
     for (const i of document.querySelectorAll('.f-rep')) i.value = ''; // セット数はそのまま残す
+    render();
   });
 
   // ---- ステップ1の確認：ホーム画面から開いているか ----
