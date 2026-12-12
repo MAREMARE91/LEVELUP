@@ -177,7 +177,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       <h2 id="h-stat">ステータス <span class="pts">振れるポイント <b id="pt-left">0</b></span></h2>
       <div id="stats"></div>
       <div class="stbtns"><button type="button" id="st-reset" disabled>取り消し</button><button type="button" class="ok" id="st-ok" disabled>確定</button></div>
-      <p class="hint" id="st-msg">レベルが1上がるごとに5ポイントもらえます。＋／−で仮に振ってから「確定」で保存します。確定したポイントは戻せません。</p>
+      <p class="hint" id="st-msg">どの項目も10から始まり、レベルが1上がるごとに5ポイントもらえます。＋／−で仮に振ってから「確定」で保存します。確定したポイントは戻せません。</p>
     </div>
   </section>
 
@@ -241,7 +241,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.7.0', step: 16, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.7.1', step: 16, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -293,6 +293,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     { key: 'SEN', name: 'SENSE', ja: 'かんかく' }
   ];
   const POINTS_PER_LV = 5;
+  const STAT_BASE = 10; // どの項目も10から始まる。保存するのは振った数だけ
   const status = {};
   for (const st of STATS) {
     const v = saved && saved.status ? Math.floor(Number(saved.status[st.key])) : 0;
@@ -393,7 +394,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       minus.setAttribute('aria-label', st.name + 'を1減らす');
       minus.addEventListener('click', () => { pending[st.key]--; drawStats(); });
       const val = document.createElement('div'); val.className = 'val';
-      val.textContent = status[st.key] + pending[st.key];
+      val.textContent = STAT_BASE + status[st.key] + pending[st.key];
       if (pending[st.key]) { const p = document.createElement('small'); p.textContent = ' +' + pending[st.key]; val.appendChild(p); }
       const plus = document.createElement('button');
       plus.type = 'button'; plus.textContent = '＋'; plus.disabled = left <= 0;
