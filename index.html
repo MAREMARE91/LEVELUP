@@ -83,6 +83,8 @@ footer{padding:28px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-i
 .chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
 .chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.reps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+[hidden]{display:none!important}
 [hidden]{display:none!important}
 label{display:block;font-size:14px;font-weight:600;color:var(--sub)}
 input{width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px}
@@ -133,9 +135,9 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       <div class="grid">
         <label data-k="c">距離（km）<input id="f-km" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例 3"></label>
         <label data-k="s">重量（kg）<input id="f-kg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="自重なら空欄"></label>
-        <label data-k="s">回数<input id="f-reps" type="number" inputmode="numeric" min="0" step="1" placeholder="例 15"></label>
-        <label data-k="s">セット数<input id="f-sets" type="number" inputmode="numeric" min="0" step="1" placeholder="例 3"></label>
-        <label>分数<input id="f-min" type="number" inputmode="decimal" min="0" step="1" placeholder="例 20"></label>
+        <label data-k="s">セット数<input id="f-sets" type="number" inputmode="numeric" min="1" max="10" step="1" value="1"></label>
+        <label data-k="c">分数<input id="f-min" type="number" inputmode="decimal" min="0" step="1" placeholder="例 20"></label>
+        <div class="reps" id="f-reps" data-k="s" role="group" aria-label="セットごとの回数"></div>
       </div>
       <p class="hint" id="f-hint"></p>
       <button class="go" type="submit">記録する</button>
@@ -160,7 +162,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.5.0', step: 5, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.5.1', step: 5, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -265,11 +267,32 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     }
     // 選んだ種目に合わせて入力欄を切り替える
     const kind = exercises.find(x => x.id === picked).kind === 'cardio' ? 'c' : 's';
-    for (const l of document.querySelectorAll('#rec label[data-k]')) l.hidden = l.dataset.k !== kind;
+    for (const l of document.querySelectorAll('#rec [data-k]')) l.hidden = l.dataset.k !== kind;
     $('f-hint').textContent = kind === 'c'
       ? '距離か分数のどちらかでOKです。分数が空欄なら、距離からペースを見積もります。'
-      : '分数が空欄のときは、1セット3分（休憩込み）として数えます。';
+      : '回数はセットごとに入れます。時間は1セット3分（休憩込み）として数えます。';
   }
+  // セット数に合わせて「1セット目」「2セット目」…の回数欄を並べる。入れかけの数字は残す
+  const MAX_SETS = 10;
+  const setCount = () => Math.min(MAX_SETS, Math.max(1, Math.round(parseFloat($('f-sets').value) || 1)));
+  function drawRepFields() {
+    const box = $('f-reps');
+    const keep = [...box.querySelectorAll('input')].map(i => i.value);
+    box.textContent = '';
+    const n = setCount();
+    for (let i = 0; i < n; i++) {
+      const l = document.createElement('label');
+      l.textContent = (i + 1) + 'セット目の回数';
+      const inp = document.createElement('input');
+      Object.assign(inp, { type: 'number', min: 0, step: 1, placeholder: '例 10', value: keep[i] || '' });
+      inp.inputMode = 'numeric';
+      inp.className = 'f-rep';
+      l.appendChild(inp);
+      box.appendChild(l);
+    }
+  }
+  $('f-sets').addEventListener('input', drawRepFields);
+  drawRepFields();
   drawChips();
 
   // ---- 今日の記録の一覧 ----
@@ -280,10 +303,11 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     const parts = [];
     if (log.km) parts.push(log.km + 'km');
     if (log.kg) parts.push(log.kg + 'kg');
-    if (log.reps && log.sets) parts.push(log.reps + '回×' + log.sets + 'セット');
+    if (Array.isArray(log.repsBySet)) parts.push(log.repsBySet.length > 1 ? log.repsBySet.join('・') + '回（' + log.repsBySet.length + 'セット）' : log.repsBySet[0] + '回');
+    else if (log.reps && log.sets) parts.push(log.reps + '回×' + log.sets + 'セット');
     else if (log.reps) parts.push(log.reps + '回');
     else if (log.sets) parts.push(log.sets + 'セット');
-    parts.push(log.minutesGiven ? log.minutes + '分' : '約' + log.minutes + '分');
+    if (log.km || log.minutesGiven) parts.push(log.minutesGiven ? log.minutes + '分' : '約' + log.minutes + '分'); // 筋トレは時間を出さない
     return parts.join('　');
   }
   function addXpTag(el, log) {
@@ -334,7 +358,8 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       const ex = exercises.find(x => x.id === log.exerciseId);
       return ex && ex.minPerKm ? log.minutes / ex.minPerKm : 0;
     }
-    return log.reps * Math.max(log.sets, 1);
+    if (Array.isArray(log.repsBySet)) return log.repsBySet.reduce((a, r) => a + r, 0);
+    return log.reps * Math.max(log.sets, 1); // v0.5.0までの記録は「回数×セット数」
   }
   // その日の記録で、4つのうちいくつ目標に届いたかを数える
   function questProgress(lv, dayLogs) {
@@ -422,23 +447,27 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     const ex = exercises.find(x => x.id === picked);
     const cardio = ex.kind === 'cardio';
     const km = cardio ? num('f-km') : 0, min = num('f-min');
-    const kg = cardio ? 0 : num('f-kg'), reps = cardio ? 0 : Math.round(num('f-reps')), sets = cardio ? 0 : Math.round(num('f-sets'));
+    const kg = cardio ? 0 : num('f-kg');
+    // 筋トレはセットごとの回数。空欄のセットは数えない
+    const repsBySet = cardio ? [] : [...document.querySelectorAll('.f-rep')].map(i => Math.round(parseFloat(i.value) || 0)).filter(r => r > 0);
+    const reps = repsBySet.reduce((a, r) => a + r, 0), sets = repsBySet.length;
     if (cardio && !km && !min) { $('err').textContent = '距離か分数を入れてください。'; return; }
-    if (!cardio && !reps && !sets && !min) { $('err').textContent = '回数・セット数・分数のどれかを入れてください。'; return; }
+    if (!cardio && !sets) { $('err').textContent = '1セット目の回数を入れてください。'; return; }
     $('err').textContent = '';
     logs.push({
       id: Date.now().toString(36),
       exerciseId: ex.id, name: ex.name, mets: ex.mets,
-      km, kg, reps, sets,
+      km, kg, reps, sets, ...(cardio ? {} : { repsBySet }),
       // 分数が空欄なら、有酸素は距離×ペース、筋トレは1セット3分で見積もる
-      minutes: min || (cardio ? Math.round(km * ex.minPerKm) : Math.max(sets, 1) * 3),
-      minutesGiven: !!min,
+      minutes: cardio ? (min || Math.round(km * ex.minPerKm)) : sets * 3,
+      minutesGiven: cardio && !!min,
       at: Date.now()
     });
     $('err').textContent = saveAll() ? '' : TEXT.saveFail;
     drawLogs();
     render();
-    for (const id of ['f-km', 'f-kg', 'f-reps', 'f-sets', 'f-min']) $(id).value = '';
+    for (const id of ['f-km', 'f-kg', 'f-min']) $(id).value = '';
+    for (const i of document.querySelectorAll('.f-rep')) i.value = ''; // セット数はそのまま残す
   });
 
   // ---- ステップ1の確認：ホーム画面から開いているか ----
