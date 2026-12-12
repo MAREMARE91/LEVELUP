@@ -143,7 +143,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     <h2 id="h-log">今日の記録</h2>
     <p class="soon" id="empty"><b>まだ記録はありません。</b>記録すると、ここに並びます。</p>
     <ul class="logs" id="logs"></ul>
-    <p class="hint">いまは試し版なので、ページを開き直すと記録は消えます（ステップ3で保存できるようにします）。</p>
+    <p class="hint" id="save-hint"></p>
   </section>
 
   <footer>
@@ -156,7 +156,15 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 <script>
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.3.3', step: 2, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.4.0', step: 3, storageKey: 'leveling.v1' };
+
+  // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
+  const TEXT = {
+    saveOk: '記録はこのiPhoneの中に保存され、開き直しても残ります。ホーム画面に追加したアプリとSafariでは、別々に保存されます。',
+    saveNo: 'この開き方では記録を保存できません。ページを閉じると記録は消えます。',
+    saveFail: '記録を保存できませんでした。iPhoneの空き容量を確認してください。',
+    modeNoSave: 'この開き方では記録を保存できないようです。ホーム画面に追加して開くと保存できます。'
+  };
 
   // ---- 設定と種目（ステップ8で種目を追加できるようにする）----
   // 体重はステップ4の消費カロリー計算で使う。身長はステップ10の目標の確認で使う
@@ -171,10 +179,10 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     { id: 'pushup-bw', name: '腕立て伏せ', kind: 'strength', mets: 3.8 },
     { id: 'situp-bw', name: '腹筋', kind: 'strength', mets: 3.8 }
   ];
-  const logs = []; // 今日の記録（ステップ3で保存する）
+  const logs = []; // これまでの全部の記録。画面の「今日の記録」には今日の分だけ出す
   let picked = exercises[0].id;
 
-  // ---- 保存のひな形（ステップ3で本格的に使う）----
+  // ---- 保存（このiPhoneの中、localStorage）----
   // 保存できない環境でも画面は動くよう、失敗は握りつぶして既定値を返す
   const store = {
     load() {
@@ -186,6 +194,12 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       catch (e) { return false; }
     }
   };
+  // 保存する形：{ v: 1, logs: [...] }。あとで項目を足しても読めるよう、版の番号を付けておく
+  const saved = store.load();
+  if (saved && Array.isArray(saved.logs)) {
+    for (const l of saved.logs) if (l && l.exerciseId && Number.isFinite(l.at)) logs.push(l);
+  }
+  const saveAll = () => store.save({ v: 1, logs });
 
   // ---- レベルの上がり方 ----
   // 次のレベルまでに必要なXP。毎日クエストをクリアする人が、初日にLv2、Lv40に約4か月半、Lv100に約1年で届く
@@ -238,6 +252,9 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   drawChips();
 
   // ---- 今日の記録の一覧 ----
+  // その日（0:00〜23:59）を「2026-12-12」の形で表す。端末の時刻で数える
+  const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const todayLogs = () => { const k = dayKey(Date.now()); return logs.filter(l => dayKey(l.at) === k); };
   function detail(log) {
     const parts = [];
     if (log.km) parts.push(log.km + 'km');
@@ -251,8 +268,9 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   function drawLogs() {
     const ul = $('logs');
     ul.textContent = '';
-    $('empty').hidden = logs.length > 0;
-    for (const log of logs.slice().reverse()) {
+    const list = todayLogs();
+    $('empty').hidden = list.length > 0;
+    for (const log of list.slice().reverse()) {
       const li = document.createElement('li');
       const left = document.createElement('div');
       const n = document.createElement('div'); n.className = 'n'; n.textContent = log.name;
@@ -270,8 +288,6 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   // レベル1は「1km・各10回」から始まり、Lv250で「10km・各100回」に届く。できなかった日も罰はない
   const QUEST_FULL_LV = 250;
   const QUEST_REWARD_XP = 300; // 4つそろうと確定でもらえる（ステップ4・5で合計XPに入れる）
-  // その日（0:00〜23:59）を「2026-12-12」の形で表す。端末の時刻で数える
-  const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   let shownDay = dayKey(Date.now());
   function questTargets(lv) {
     const r = Math.min(1, (lv - 1) / (QUEST_FULL_LV - 1));
@@ -344,7 +360,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     $('q-left').textContent = p2(Math.floor(sec / 3600)) + ':' + p2(Math.floor(sec / 60) % 60) + ':' + p2(sec % 60);
     $('q-time').className = 'qtime' + (sec < 3600 ? ' soon' : '');
     const k = dayKey(now);
-    if (k !== shownDay) { shownDay = k; drawQuests(currentLv()); } // 日付が変わったら新しいクエスト
+    if (k !== shownDay) { shownDay = k; drawLogs(); drawQuests(currentLv()); } // 日付が変わったら新しいクエストと、空の今日の記録
   }
   tick();
   setInterval(tick, 1000);
@@ -370,6 +386,7 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
       minutesGiven: !!min,
       at: Date.now()
     });
+    $('err').textContent = saveAll() ? '' : TEXT.saveFail;
     drawLogs();
     drawQuests(currentLv());
     for (const id of ['f-km', 'f-kg', 'f-reps', 'f-sets', 'f-min']) $(id).value = '';
@@ -383,7 +400,8 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
   $('mode').innerHTML = standalone
     ? '<span class="ok">ホーム画面から開いています。</span>ステップ1の確認はOKです。'
     : '<span class="info">Safariで開いています。</span>共有ボタン →「ホーム画面に追加」で、アプリのように使えます。';
-  if (!canSave) $('mode').innerHTML += '<br>この開き方では記録を保存できないようです（ステップ3で対応します）。';
+  if (!canSave) $('mode').innerHTML += '<br>' + TEXT.modeNoSave;
+  $('save-hint').textContent = canSave ? TEXT.saveOk : TEXT.saveNo;
   $('ver').textContent = APP.name + ' v' + APP.version + '（ステップ' + APP.step + '）';
 }
 </script>
