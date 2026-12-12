@@ -49,8 +49,24 @@ main{max-width:560px;margin:0 auto}
 .title small{display:block;font-size:12px;font-weight:600;opacity:.75;letter-spacing:.02em}
 .title.none{font-size:14px;font-weight:600;opacity:.8}
 .title.secret b{background:linear-gradient(90deg,#b8860b,#e0b84a,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tprev{font-size:14px;font-weight:700;margin:8px 0 0}
-.tprev small{display:block;font-size:12px;font-weight:600;color:var(--sub)}
+.trow{display:flex;align-items:flex-start;gap:10px;margin:4px 0 0}
+.trow .title{flex:1;margin:0}
+.tbtn{flex:none;margin-top:2px;padding:6px 10px;border-radius:10px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.tbtn:active{opacity:.6}
+.tlist{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.tlist[hidden]{display:none}
+.tsheet{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;
+  padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.tsheet h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px;font-size:20px}
+.tsheet h2 button{font:inherit;font-size:15px;font-weight:700;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tsum{margin:0 0 12px;font-size:14px;color:var(--sub)}
+.tsheet ol{list-style:none;margin:0;padding:0}
+.tsheet li{border-top:1px solid var(--line);padding:12px 0}
+.tsheet li b{display:block;font-size:17px;line-height:1.35}
+.tsheet li small{display:block;font-size:12px;color:var(--sub)}
+.tsheet li.secret b{color:#b8860b}
+.tsheet .tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e0b84a;color:#10223a;font-size:11px;font-weight:800;vertical-align:middle}
+.tsheet .now{background:var(--accent);color:#fff}
 .bar{height:14px;border-radius:7px;background:var(--track);overflow:hidden;margin:10px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:7px;transition:width .4s}
 .meta{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
@@ -175,11 +191,21 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
 </head>
 <body>
 <main>
+  <div class="tlist" id="tlist" hidden>
+    <div class="tsheet" role="dialog" aria-modal="true" aria-labelledby="h-tlist">
+      <h2><span id="h-tlist">これまでの二つ名・称号</span><button type="button" id="title-close">閉じる</button></h2>
+      <p class="tsum" id="tsum"></p>
+      <ol id="tlist-items"></ol>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <header class="status" aria-label="ステータス">
     <p class="app">レベリング</p>
     <p class="lv"><b id="lv">Lv1</b><span id="next">あと291XP</span></p>
-    <p class="title none" id="title-now" aria-label="二つ名"><b id="title-txt">二つ名はLv5でもらえます</b><small id="title-ruby"></small></p>
+    <div class="trow">
+      <p class="title none" id="title-now" aria-label="二つ名"><b id="title-txt">二つ名はLv5でもらえます</b><small id="title-ruby"></small></p>
+      <button type="button" class="tbtn" id="title-open" aria-haspopup="dialog">称号確認</button>
+    </div>
     <div class="bar" role="progressbar" aria-label="次のレベルまで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lvbar"></i></div>
     <div class="meta"><span id="total">合計 0XP</span><span>次のレベルまで</span></div>
     <p class="hint" style="margin:6px 0 0;color:inherit" hidden id="pt-note">振れるポイントがあります<span class="ptbadge" id="pt-badge"></span></p>
@@ -193,7 +219,6 @@ ul.logs .t{font-size:13px;color:var(--sub);white-space:nowrap}
     <div class="stats">
       <h2 id="h-stat">ステータス <span class="pts">振れるポイント <b id="pt-left">0</b></span></h2>
       <div id="stats"></div>
-      <p class="tprev" id="title-prev" hidden></p>
       <div class="stbtns"><button type="button" id="st-reset" disabled>取り消し</button><button type="button" class="ok" id="st-ok" disabled>確定</button></div>
       <p class="hint" id="st-msg">どの項目も10から始まり、レベルが1上がるごとに5ポイントもらえます。＋／−で仮に振ってから「確定」で保存します。確定したポイントは戻せません。振り方によって、5レベルごとに二つ名が変わります。</p>
     </div>
@@ -432,7 +457,7 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), titleLevelOf
 })();
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.9.0', step: 16, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.10.0', step: 16, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -504,7 +529,22 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), titleLevelOf
       if (sum > 0) statLog.push({ lv: e.lv, add, at: Number.isFinite(e.at) ? e.at : 0 });
     }
   }
-  const saveAll = () => store.save({ v: 1, logs, status, statLog });
+  // これまでに手に入れた二つ名・称号（同じ名前は1回だけ。v0.10.0から記録）
+  const titleLog = [];
+  if (saved && Array.isArray(saved.titleLog)) {
+    for (const e of saved.titleLog) {
+      if (!e || typeof e.text !== 'string' || !e.text || e.text.length > 80) continue;
+      if (titleLog.some(x => x.text === e.text)) continue;
+      titleLog.push({
+        text: e.text,
+        ruby: typeof e.ruby === 'string' ? e.ruby.slice(0, 120) : '',
+        secret: e.secret === true,
+        lv: Number.isInteger(e.lv) && e.lv >= 1 && e.lv <= 1000 ? e.lv : 0,
+        at: Number.isFinite(e.at) ? e.at : 0,
+      });
+    }
+  }
+  const saveAll = () => store.save({ v: 1, logs, status, statLog, titleLog });
 
   // ---- レベルの上がり方 ----
   // 次のレベルまでに必要なXP。毎日クエストをクリアする人が、初日にLv2、Lv40に約4か月半、Lv100に約1年で届く
@@ -637,18 +677,37 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), titleLevelOf
     const now = t ? t.fullText : '';
     if (lastTitle !== null && now && now !== lastTitle) showToast((t.isSecret ? '隠し称号を手に入れた！' : '新しい二つ名') + '「' + now + '」');
     lastTitle = now;
+    if (t && !titleLog.some(x => x.text === now)) {
+      titleLog.push({ text: now, ruby: $('title-ruby').textContent, secret: t.isSecret, lv: curLv, at: Date.now() });
+      if (!saveAll()) titleLog.pop();
+    }
   }
-  function drawTitlePreview() {
-    const el = $('title-prev');
-    if (!pendingSum()) { el.hidden = true; return; }
-    const t = titleOf(curLv, pending);
-    el.hidden = false;
-    el.textContent = '';
-    if (!t) { el.textContent = '二つ名はLv5でもらえます'; return; }
-    el.append('確定すると：' + t.fullText);
-    const r = t.segments.filter(s => s.ruby).map(s => s.ruby).join('・');
-    if (r) { const sm = document.createElement('small'); sm.textContent = r; el.appendChild(sm); }
+  function drawTitleList() {
+    const ol = $('tlist-items');
+    ol.textContent = '';
+    const secrets = titleLog.filter(x => x.secret).length;
+    $('tsum').textContent = titleLog.length
+      ? '二つ名 ' + (titleLog.length - secrets) + '個・隠し称号 ' + secrets + '／5個'
+      : 'まだありません。Lv5で最初の二つ名がもらえます。';
+    for (const e of titleLog.slice().reverse()) {
+      const li = document.createElement('li');
+      if (e.secret) li.className = 'secret';
+      const b = document.createElement('b'); b.textContent = e.text;
+      if (e.secret) { const g = document.createElement('span'); g.className = 'tag'; g.textContent = '隠し称号'; b.appendChild(g); }
+      if (e.text === lastTitle) { const g = document.createElement('span'); g.className = 'tag now'; g.textContent = 'いまの二つ名'; b.appendChild(g); }
+      li.appendChild(b);
+      if (e.ruby) { const r = document.createElement('small'); r.textContent = e.ruby; li.appendChild(r); }
+      const d = new Date(e.at);
+      const when = (e.lv ? 'Lv' + e.lv + 'で獲得' : '獲得') + (e.at ? '・' + (d.getMonth() + 1) + '月' + d.getDate() + '日' : '');
+      const w = document.createElement('small'); w.textContent = when; li.appendChild(w);
+      ol.appendChild(li);
+    }
   }
+  $('title-open').addEventListener('click', () => { drawTitleList(); $('tlist').hidden = false; $('title-close').focus(); });
+  const closeTitleList = () => { $('tlist').hidden = true; $('title-open').focus(); };
+  $('title-close').addEventListener('click', closeTitleList);
+  $('tlist').addEventListener('click', ev => { if (ev.target === $('tlist')) closeTitleList(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('tlist').hidden) closeTitleList(); });
   function drawStats() {
     const left = statsApi.available(curLv) - pendingSum();
     $('pt-left').textContent = left;
@@ -677,7 +736,6 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), titleLevelOf
     }
     $('st-ok').disabled = pendingSum() === 0;
     $('st-reset').disabled = pendingSum() === 0;
-    drawTitlePreview();
   }
   function clearPending() { for (const st of STATS) pending[st.key] = 0; }
   $('st-reset').addEventListener('click', () => { clearPending(); drawStats(); });
