@@ -475,7 +475,7 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), core, titleL
 })();
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.11.1', step: 16, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.11.2', step: 16, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -754,12 +754,19 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), core, titleL
       opens: openDays.filter(k => sinceK.has(k)).length,
     };
   }
-  // 二つ名 ＝ 行動で決まる前半 ＋ ステータスで決まる後半。隠し称号はそのまま（Lv1000は赤、ほかは金）
+  // 二つ名（v0.11.2〜）
+  // ・Lv5〜29（5レベルごとの区切りがLv25まで）：行動で決まる前半 ＋ ステータスで決まる後半。珍しさは行動で決まる
+  // ・Lv30から：ステータスだけで決まる二つ名（前半は直近5レベルの伸び）。珍しさはレベルの段階で決まる
+  // ・隠し称号はいつでもそのまま（Lv1000は赤、ほかは金）
+  const BEHAVIOR_UNTIL = 25;
+  const tierRarity = tier => tier >= 9 ? 'legendary' : tier >= 6 ? 'epic' : tier >= 4 ? 'rare' : tier >= 2 ? 'uncommon' : 'common';
+  const rubyOf = segs => segs.filter(x => x.ruby).map(x => x.ruby).join('・');
   function titleOf(lv, c) {
     const input = titleInput(lv);
     const g = TITLES.generate(input);
     if (!g) return null;
-    if (g.isSecret) return { text: g.fullText, ruby: g.segments.filter(x => x.ruby).map(x => x.ruby).join('・'), secret: true, rarity: g.secretId === 'SECRET_MILLENNIUM_GOD' ? 'ultimate' : 'legendary' };
+    if (g.isSecret) return { text: g.fullText, ruby: rubyOf(g.segments), secret: true, rarity: g.secretId === 'SECRET_MILLENNIUM_GOD' ? 'ultimate' : 'legendary' };
+    if (g.titleLevel > BEHAVIOR_UNTIL) return { text: g.fullText, ruby: rubyOf(g.segments), secret: false, rarity: tierRarity(g.tier) };
     const b = behaviorOf(c, Date.now());
     const pre = BEHAVIORS.find(x => x.ok(b));
     const core = TITLES.core(input);
