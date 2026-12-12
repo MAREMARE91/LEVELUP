@@ -475,7 +475,7 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), core, titleL
 })();
 {
   // ---- アプリ全体の設定 ----
-  const APP = { name: 'レベリング', version: '0.11.0', step: 16, storageKey: 'leveling.v1' };
+  const APP = { name: 'レベリング', version: '0.11.1', step: 16, storageKey: 'leveling.v1' };
 
   // ---- 画面の文字（あとで英語・中国語に切り替えられるよう、新しい文字はここにまとめる）----
   const TEXT = {
@@ -880,7 +880,7 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), core, titleL
     for (const l of document.querySelectorAll('#rec [data-k]')) l.hidden = !l.dataset.k.split(' ').includes(kind);
     $('f-hint').textContent = kind === 'c'
       ? '距離か分数のどちらかでOKです。分数が空欄なら、距離からペースを見積もります。'
-      : kind === 's' ? '回数はセットごとに入れます。時間は1セット3分（休憩込み）として数えます。'
+      : kind === 's' ? '回数はセットごとに入れます。時間は1回6秒（休憩込み）、1セット最低2分として数えるので、回数が多いほど経験値が増えます。'
       : '何分やったかを入れます。内容を書くと、同じ内容どうしで自己ベストをくらべます。';
     if (formReady) updatePreview();
   }
@@ -1197,6 +1197,7 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), core, titleL
   // ---- 記録する ----
   const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) && v > 0 ? v : 0; };
   let streakToday = streakBefore; // 今日の記録にかかる連続日数（render() が入れる）
+  const strengthMinutes = (reps, sets) => Math.round(Math.max(sets * 2, reps * 6 / 60) * 10) / 10;
   // 入力欄から記録を1つ組み立てる。足りなければ err を返す
   function readForm() {
     const ex = exercises.find(x => x.id === picked);
@@ -1215,8 +1216,8 @@ return { generate: (input) => generateTitle(input, PARTS, SECRETS), core, titleL
       id: Date.now().toString(36),
       exerciseId: ex.id, name: ex.name, mets: ex.mets,
       km, kg, reps, sets, ...(strength ? { repsBySet } : {}), ...(what ? { what } : {}),
-      // 分数が空欄なら、有酸素は距離×ペース、筋トレは1セット3分で見積もる
-      minutes: cardio ? (min || Math.round(km * ex.minPerKm)) : strength ? sets * 3 : min,
+      // 分数が空欄なら、有酸素は距離×ペースで見積もる。筋トレは1回6秒（休憩込み）、1セット最低2分（v0.11.1〜。それまでは1セット3分）
+      minutes: cardio ? (min || Math.round(km * ex.minPerKm)) : strength ? strengthMinutes(reps, sets) : min,
       minutesGiven: !strength && !!min,
       at: Date.now()
     } };
